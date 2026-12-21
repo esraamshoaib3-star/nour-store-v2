@@ -3,7 +3,7 @@
    ملف البيانات والمنطق: الشيت، السلة، المفضلة، الطلبات
    ============================================================ */
 
-const BUILD = "1797865481";
+const BUILD = "1797866351";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const SHEET_TIMEOUT_MS = 8000;
 
@@ -24,17 +24,8 @@ const CONFIG = {
   // فاضي = الطلب بيروح على واتساب زي الأول.
   orderEndpoint: "https://script.google.com/macros/s/AKfycbyQgc0eOR7Z3cZW5TidVPqpUBtF5eZY7EkocYyKo4uy3pGtPolAFb5Kp_IkLHMOYpMUTg/exec",
   freeShipDefault: 0,
-  // صور مؤقتة (Pexels) مربوطة باسم القطعة. أول ما تحطي رابط في عمود «الصورة» في الشيت،
-  // الصورة دي بتتشال ويظهر رابطك بدالها. التفاصيل في PLACEHOLDERS.md
-  placeholderImages: {
-    "بلوزة كتان طبيعي - بيج": "img/p1.webp",
-    "قميص كتان أوفرسايز - أبيض": "img/p2.webp",
-    "هودي قطن ثقيل أوفرسايز - أسود": "img/p3.webp",
-    "بنطلون كارجو واسع - زيتي": "img/p4.webp",
-    "بلوفر تريكو مضلع - كامل": "img/p5.webp",
-    "فستان كتان ميدي - أخضر ساج": "img/p6.webp",
-    "كارديجان صوف - رمادي": "img/p7.webp"
-  },
+  // صور المتجر كلها من صورها (مجلد img/)، وبتتغير من الشيت من غير كود.
+  // لو القطعة مالها صورة في عمود «الصورة»، بتظهر بصورة قسمها.
   categoryImages: { "حريمي": "img/cat-her.webp", "رجالي": "img/cat-men.webp", "كاجوال": "img/cat-casual.webp" },
   heroImage: "img/hero.webp",
   lookImages: ["img/look1.webp", "img/look2.webp", "img/look3.webp"],
@@ -164,8 +155,8 @@ function buildFromRows(rows) {
       sizes,
       colors,
       desc: cell(r, I.desc),
-      image: normImage(cell(r, I.img)) || CONFIG.placeholderImages[name] || categoryImage(slugCat(cell(r, I.cat))),
-      isPlaceholder: !normImage(cell(r, I.img)),
+      image: normImage(cell(r, I.img)) || categoryImage(slugCat(cell(r, I.cat))),
+      isPlaceholder: false,
       available: price > 0
     });
   });
