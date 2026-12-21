@@ -1,0 +1,416 @@
+/* ============================================================
+   نور ستور — النسخة الجديدة (شكل المتجر الكامل)
+   ملف البيانات والمنطق: الشيت، السلة، المفضلة، الطلبات
+   ============================================================ */
+
+const CONFIG = {
+  // شيت العميلة (نفس شيت نور ستور الحالي). الأعمدة بتتقري بالاسم مش بالترتيب.
+  sheetCsv: "https://docs.google.com/spreadsheets/d/1KIeUUlTkKuoGA7-BNkZf_-TALwJkbEa_X--4Q3KC_YI/export?format=csv&gid=0",
+  // شريط النسخة التجريبية. خليه false لما المتجر يبقى حقيقي.
+  demoRibbon: true,
+  demoText: "نسخة تجريبية: الصور والقطع للعرض بس، والطلب بيتبعت للمتجر على واتساب.",
+  // كود الخصم المذكور في إعلان الشيت. غيّريه أو سيبيه فاضي لو مش عايزينه.
+  promo: { code: "WELCOME10", percent: 10 },
+  // رقم واتساب بديل لو الشيت مفيهوش رقم.
+  waFallback: "",
+  currency: "ج.م",
+  freeShipDefault: 0,
+  // صور مؤقتة (Pexels) مربوطة باسم القطعة. أول ما تحطي رابط في عمود «الصورة» في الشيت،
+  // الصورة دي بتتشال ويظهر رابطك بدالها. التفاصيل في PLACEHOLDERS.md
+  placeholderImages: {
+    "بلوزة كتان طبيعي - بيج": "img/p1.webp",
+    "قميص كتان أوفرسايز - أبيض": "img/p2.webp",
+    "هودي قطن ثقيل أوفرسايز - أسود": "img/p3.webp",
+    "بنطلون كارجو واسع - زيتي": "img/p4.webp",
+    "بلوفر تريكو مضلع - كامل": "img/p5.webp",
+    "فستان كتان ميدي - أخضر ساج": "img/p6.webp",
+    "كارديجان صوف - رمادي": "img/p7.webp"
+  },
+  categoryImages: { "حريمي": "img/cat-her.webp", "رجالي": "img/cat-men.webp", "كاجوال": "img/cat-casual.webp" },
+  heroImage: "img/hero.webp",
+  lookImages: ["img/look1.webp", "img/look2.webp", "img/look3.webp"],
+  genericImage: "img/look2.webp"
+};
+
+const LS = {
+  cart: "nour_store_cart_v2",
+  wish: "nour_store_wishlist_v2",
+  sheet: "nour_store_sheet_v2",
+  profile: "nour_store_profile_v2",
+  orders: "nour_store_orders_v2",
+  news: "nour_store_newsletter_v2",
+  promo: "nour_store_promo_v2"
+};
+
+const state = {
+  settings: {},
+  products: [],
+  cart: [],
+  wishlist: [],
+  profile: {},
+  orders: [],
+  promo: null,
+  loading: true,
+  error: "",
+  sheetOk: false,
+  notices: [],
+  lastRoute: ""
+};
+
+/* ---------------- أدوات صغيرة ---------------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+function esc(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function money(n) {
+  const v = Math.round(Number(n) || 0);
+  return v.toLocaleString("en-US") + " " + CONFIG.currency;
+}
+function num(v) {
+  const n = parseFloat(String(v == null ? "" : v).replace(/[^\d.-]/g, ""));
+  return isFinite(n) ? n : 0;
+}
+function hashId(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+  return "n" + h.toString(36);
+}
+function safeGet(key, fallback) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch (e) { return fallback; }
+}
+function safeSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch (e) { return false; }
+}
+function slugCat(s) { return String(s || "").trim(); }
+
+/* ---------------- قراءة الشيت ---------------- */
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; } else q = false;
+      } else cell += ch;
+    } else {
+      if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch === "\r") { /* skip */ }
+      else cell += ch;
+    }
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ""));
+}
+
+function normImage(src) {
+  const s = String(src || "").trim();
+  if (!s) return "";
+  const drive = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([A-Za-z0-9_-]{10,})/);
+  if (drive) return "https://drive.google.com/thumbnail?id=" + drive[1] + "&sz=w1200";
+  if (/^https?:\/\//i.test(s)) return s;
+  return "";
+}
+
+function buildFromRows(rows) {
+  const head = rows[0].map(h => String(h || "").trim());
+  const idx = name => head.findIndex(h => h === name);
+  const I = {
+    type: idx("النوع"), key: idx("المفتاح"), val: idx("القيمة"),
+    name: idx("الاسم"), cat: idx("القسم"), price: idx("السعر"), was: idx("قبل الخصم"),
+    badge: idx("الشارة"), sizes: idx("المقاسات"), colors: idx("الألوان"),
+    desc: idx("الوصف"), img: idx("الصورة")
+  };
+  const cell = (r, i) => (i >= 0 && r[i] != null ? String(r[i]).trim() : "");
+  const settings = {};
+  const products = [];
+  rows.slice(1).forEach((r, n) => {
+    const type = cell(r, I.type);
+    if (type === "إعداد") {
+      const k = cell(r, I.key);
+      if (k) settings[k] = cell(r, I.val);
+      return;
+    }
+    const name = cell(r, I.name);
+    if (!name) return;
+    const price = num(cell(r, I.price));
+    const was = num(cell(r, I.was));
+    const sizes = cell(r, I.sizes).split(",").map(s => s.trim()).filter(Boolean);
+    const colors = cell(r, I.colors).split(",").map(s => s.trim()).filter(Boolean);
+    products.push({
+      id: hashId(name),
+      row: n + 2,
+      name,
+      category: slugCat(cell(r, I.cat)) || "عام",
+      price,
+      was: was > price ? was : 0,
+      badge: cell(r, I.badge),
+      sizes,
+      colors,
+      desc: cell(r, I.desc),
+      image: normImage(cell(r, I.img)) || CONFIG.placeholderImages[name] || CONFIG.categoryImages[slugCat(cell(r, I.cat))] || CONFIG.genericImage,
+      isPlaceholder: !normImage(cell(r, I.img)),
+      available: price > 0
+    });
+  });
+  return { settings, products };
+}
+
+async function loadSheet() {
+  state.loading = true;
+  state.error = "";
+  try {
+    const res = await fetch(CONFIG.sheetCsv + "&cachebust=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = await res.text();
+    if (!/الاسم|النوع/.test(text)) throw new Error("محتوى غير متوقع");
+    const rows = parseCSV(text);
+    const built = buildFromRows(rows);
+    if (!built.products.length) throw new Error("مفيش منتجات في الشيت");
+    state.settings = built.settings;
+    state.products = built.products;
+    state.sheetOk = true;
+    safeSet(LS.sheet, { at: Date.now(), settings: built.settings, products: built.products });
+    reconcileCart();
+  } catch (err) {
+    state.sheetOk = false;
+    const cached = safeGet(LS.sheet, null);
+    if (cached && cached.products && cached.products.length) {
+      state.settings = cached.settings || {};
+      state.products = cached.products;
+      state.error = "الشيت مش راضي يفتح دلوقتي، فبنعرض آخر نسخة محفوظة.";
+      reconcileCart();
+    } else {
+      state.error = "مش قادرين نحمّل المنتجات دلوقتي. جرّبي تحديث الصفحة.";
+    }
+  }
+  state.loading = false;
+  applySettingsToChrome();
+  render();
+}
+
+/* ---------------- إعدادات مشتقة ---------------- */
+function setting(k, fallback) {
+  const v = state.settings[k];
+  return v == null || String(v).trim() === "" ? (fallback == null ? "" : fallback) : String(v).trim();
+}
+function storeName() { return setting("اسم المتجر", "نور ستور"); }
+function storeDesc() { return setting("الوصف", ""); }
+function shippingCost() { return num(setting("الشحن", "0")); }
+function freeShipOver() { return num(setting("شحن مجاني فوق", "0")); }
+function waNumber() {
+  const raw = setting("واتساب", CONFIG.waFallback).replace(/[^\d]/g, "");
+  return raw;
+}
+function instagramHandle() {
+  return setting("انستجرام", "").replace(/^@/, "").replace(/^https?:\/\/instagram\.com\//i, "").replace(/\/$/, "");
+}
+function paymentMethods() {
+  const out = [{ id: "cod", label: "الدفع عند الاستلام", note: "بتدفعي للمندوب لما الطلب يوصلك." }];
+  const voda = setting("فودافون كاش", "");
+  if (voda) out.push({ id: "vodafone", label: "فودافون كاش", note: "بنبعتلك رقم المحفظة في رسالة بعد تأكيد الطلب.", number: voda });
+  const insta = setting("انستا باي", "");
+  if (insta) out.push({ id: "instapay", label: "إنستا باي", note: "بنبعتلك عنوان إنستا باي في رسالة بعد تأكيد الطلب.", number: insta });
+  return out;
+}
+
+/* ---------------- منتجات ---------------- */
+function productById(id) { return state.products.find(p => p.id === id) || null; }
+function categories() {
+  const set = [];
+  state.products.forEach(p => { if (p.category && set.indexOf(p.category) < 0) set.push(p.category); });
+  return set;
+}
+function isNew(p) { return /جديد/.test(p.badge || ""); }
+function isBest(p) { return /الأكثر|مبيع/.test(p.badge || ""); }
+function isSale(p) { return p.was > p.price; }
+function discountPct(p) { return p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0; }
+
+function filterProducts(opts) {
+  const o = opts || {};
+  let list = state.products.slice();
+  if (o.tab === "new") list = list.filter(isNew);
+  else if (o.tab === "best") list = list.filter(isBest);
+  else if (o.tab === "sale") list = list.filter(isSale);
+  if (o.cat) list = list.filter(p => p.category === o.cat);
+  if (o.q) {
+    const q = o.q.toLowerCase();
+    list = list.filter(p => (p.name + " " + p.desc + " " + p.category + " " + p.colors.join(" ")).toLowerCase().indexOf(q) >= 0);
+  }
+  if (o.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+  else if (o.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+  return list;
+}
+
+/* ---------------- السلة والمفضلة ---------------- */
+function lineKey(id, size, color) { return id + "|" + (size || "") + "|" + (color || ""); }
+
+function loadCart() {
+  state.cart = safeGet(LS.cart, []);
+  if (!Array.isArray(state.cart)) state.cart = [];
+  state.wishlist = safeGet(LS.wish, []);
+  if (!Array.isArray(state.wishlist)) state.wishlist = [];
+  state.orders = safeGet(LS.orders, []);
+  if (!Array.isArray(state.orders)) state.orders = [];
+  state.profile = safeGet(LS.profile, {}) || {};
+  state.promo = safeGet(LS.promo, null);
+}
+function saveCart() { safeSet(LS.cart, state.cart); }
+function saveWish() { safeSet(LS.wish, state.wishlist); }
+
+function addToCart(id, size, color, qty) {
+  const p = productById(id);
+  if (!p) return { ok: false, msg: "القطعة دي مش متاحة دلوقتي." };
+  if (!p.available) return { ok: false, msg: "السعر لسه مش متحدد للقطعة دي." };
+  const s = size || (p.sizes[0] || "");
+  const c = color || (p.colors[0] || "");
+  const key = lineKey(p.id, s, c);
+  const found = state.cart.find(l => l.key === key);
+  const add = Math.max(1, parseInt(qty, 10) || 1);
+  if (found) found.qty = Math.min(99, found.qty + add);
+  else state.cart.push({ key, id: p.id, name: p.name, price: p.price, was: p.was, image: p.image, size: s, color: c, qty: add });
+  saveCart();
+  return { ok: true, msg: "اتضافت للسلة: " + p.name };
+}
+
+function setQty(key, qty) {
+  const line = state.cart.find(l => l.key === key);
+  if (!line) return;
+  const q = Math.max(0, Math.min(99, parseInt(qty, 10) || 0));
+  if (q === 0) state.cart = state.cart.filter(l => l.key !== key);
+  else line.qty = q;
+  saveCart();
+}
+function removeLine(key) {
+  state.cart = state.cart.filter(l => l.key !== key);
+  saveCart();
+}
+
+/* السلة بتتصحح مع الشيت: سعر قديم يتحدث، ومنتج اتشال يتشال */
+function reconcileCart() {
+  if (!state.products.length) return;
+  const notices = [];
+  const next = [];
+  state.cart.forEach(line => {
+    const p = productById(line.id);
+    if (!p || !p.available) {
+      notices.push("اتشال من السلة: «" + line.name + "» — مش متاح في المتجر دلوقتي.");
+      return;
+    }
+    if (Number(p.price) !== Number(line.price)) {
+      notices.push("سعر «" + p.name + "» اتغير من " + money(line.price) + " لـ " + money(p.price) + "، والسلة بتحسب السعر الجديد.");
+      line.price = p.price;
+    }
+    line.name = p.name;
+    line.was = p.was;
+    line.image = p.image;
+    const sizes = p.sizes || [];
+    const colors = p.colors || [];
+    if (sizes.length && line.size && sizes.indexOf(line.size) < 0) line.size = sizes[0];
+    if (colors.length && line.color && colors.indexOf(line.color) < 0) line.color = colors[0];
+    next.push(line);
+  });
+  state.cart = next;
+  state.notices = notices;
+  saveCart();
+  const liveWish = state.wishlist.filter(id => !!productById(id));
+  if (liveWish.length !== state.wishlist.length) { state.wishlist = liveWish; saveWish(); }
+}
+
+function cartCount() { return state.cart.reduce((s, l) => s + l.qty, 0); }
+
+function totals() {
+  const subtotal = state.cart.reduce((s, l) => s + Number(l.price) * l.qty, 0);
+  let discount = 0;
+  if (state.promo && CONFIG.promo && state.promo.code === CONFIG.promo.code) {
+    discount = Math.round(subtotal * (CONFIG.promo.percent / 100));
+  }
+  const afterDiscount = Math.max(0, subtotal - discount);
+  const free = freeShipOver() > 0 && afterDiscount >= freeShipOver();
+  const ship = state.cart.length === 0 ? 0 : (free ? 0 : shippingCost());
+  return { subtotal, discount, ship, free, total: afterDiscount + ship, count: cartCount() };
+}
+
+function applyPromo(code) {
+  const c = String(code || "").trim().toUpperCase();
+  if (!CONFIG.promo || !CONFIG.promo.code) return { ok: false, msg: "الكود مش متاح دلوقتي." };
+  if (c !== CONFIG.promo.code.toUpperCase()) return { ok: false, msg: "الكود غلط." };
+  state.promo = { code: CONFIG.promo.code, percent: CONFIG.promo.percent };
+  safeSet(LS.promo, state.promo);
+  return { ok: true, msg: "اتطبق كود " + CONFIG.promo.code + " (" + CONFIG.promo.percent + "% خصم)." };
+}
+function clearPromo() { state.promo = null; safeSet(LS.promo, null); }
+
+function toggleWish(id) {
+  const i = state.wishlist.indexOf(id);
+  if (i >= 0) { state.wishlist.splice(i, 1); saveWish(); return false; }
+  state.wishlist.push(id); saveWish(); return true;
+}
+
+/* ---------------- الطلبات ---------------- */
+function newOrderNumber() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return "NS-" + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + "-" + String(Math.floor(Math.random() * 9000) + 1000);
+}
+
+function saveOrder(order) {
+  state.orders.unshift(order);
+  state.orders = state.orders.slice(0, 40);
+  safeSet(LS.orders, state.orders);
+}
+function findOrder(no) {
+  const k = String(no || "").trim().toUpperCase();
+  return state.orders.find(o => String(o.number).toUpperCase() === k) || null;
+}
+
+function buildOrderMessage(order) {
+  const t = order.totals;
+  const lines = [];
+  lines.push("طلب جديد من " + storeName());
+  lines.push("رقم الطلب: " + order.number);
+  lines.push("الاسم: " + order.customer.name);
+  lines.push("الموبايل: " + order.customer.phone);
+  lines.push("المحافظة: " + order.customer.city);
+  lines.push("العنوان: " + order.customer.address);
+  lines.push("الدفع: " + order.paymentLabel);
+  if (order.customer.notes) lines.push("ملاحظات: " + order.customer.notes);
+  lines.push("---");
+  order.items.forEach(l => {
+    const opts = [l.size, l.color].filter(Boolean).join(" / ");
+    lines.push("• " + l.name + (opts ? " (" + opts + ")" : "") + " × " + l.qty + " = " + money(l.price * l.qty));
+  });
+  lines.push("---");
+  if (t.discount) lines.push("الخصم (" + (state.promo ? state.promo.code : "") + "): -" + money(t.discount));
+  lines.push("الشحن: " + (t.ship ? money(t.ship) : "مجاني"));
+  lines.push("الإجمالي: " + money(t.total));
+  return lines.join("\n");
+}
+
+function waLink(text) {
+  const n = waNumber();
+  const base = n ? "https://wa.me/" + n : "https://wa.me/";
+  return base + "?text=" + encodeURIComponent(text);
+}
+function instagramLink() {
+  const h = instagramHandle();
+  return h ? "https://ig.me/m/" + encodeURIComponent(h) : "";
+}
+
+/* ---------------- توست ---------------- */
+function toast(msg, bad) {
+  const host = $("#toast");
+  if (!host) return;
+  const el = document.createElement("div");
+  el.className = "toast" + (bad ? " bad" : "");
+  el.textContent = msg;
+  host.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(6px)"; }, 2600);
+  setTimeout(() => el.remove(), 3000);
+}
