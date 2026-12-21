@@ -3,6 +3,8 @@
    ملف البيانات والمنطق: الشيت، السلة، المفضلة، الطلبات
    ============================================================ */
 
+const BUILD = "1797861794";
+
 const CONFIG = {
   // شيت العميلة (نفس شيت نور ستور الحالي). الأعمدة بتتقري بالاسم مش بالترتيب.
   sheetCsv: "https://docs.google.com/spreadsheets/d/1KIeUUlTkKuoGA7-BNkZf_-TALwJkbEa_X--4Q3KC_YI/export?format=csv&gid=0",
@@ -120,7 +122,7 @@ function normImage(src) {
   const drive = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([A-Za-z0-9_-]{10,})/);
   if (drive) return "https://drive.google.com/thumbnail?id=" + drive[1] + "&sz=w1200";
   if (/^https?:\/\//i.test(s)) return s;
-  if (/^(img\/|\.\/|\/)/.test(s)) return s;
+  if (/^(img\/|\.\/|\/)/.test(s)) return s + "?v=" + BUILD;
   return "";
 }
 
