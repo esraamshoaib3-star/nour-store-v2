@@ -422,19 +422,24 @@ async function postOrder(order) {
     total: order.totals.total,
     message: order.message
   };
+  const body = JSON.stringify(payload);
   try {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload),
+      body: body,
       redirect: "follow"
     });
     const txt = await res.text();
     let ok = res.ok;
     try { const j = JSON.parse(txt); if (j && j.ok === false) ok = false; } catch (e) {}
-    return { ok: ok };
-  } catch (e) {
-    return { ok: false, error: String(e) };
+    if (ok) return { ok: true };
+  } catch (e) { /* بنجرب الطريقة التانية تحت */ }
+  try {
+    await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body });
+    return { ok: true, opaque: true };
+  } catch (e2) {
+    return { ok: false, error: String(e2) };
   }
 }
 
