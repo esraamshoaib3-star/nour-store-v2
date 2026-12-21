@@ -3,7 +3,7 @@
    ملف البيانات والمنطق: الشيت، السلة، المفضلة، الطلبات
    ============================================================ */
 
-const BUILD = "1797867295";
+const BUILD = "1797867315";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const SHEET_TIMEOUT_MS = 8000;
 
@@ -28,7 +28,7 @@ const CONFIG = {
   // لو القطعة مالها صورة في عمود «الصورة»، بتظهر بصورة قسمها.
   categoryImages: { "حريمي": "img/cat-her.webp", "رجالي": "img/cat-men.webp", "كاجوال": "img/cat-casual.webp" },
   heroImage: "img/hero.webp",
-  lookImages: ["img/look1.webp", "img/look2.webp", "img/look3.webp"],
+  lookImages: ["img/look1.webp", "img/c3.webp", "img/look3.webp"],
   genericImage: "img/look2.webp"
 };
 
