@@ -187,7 +187,7 @@ function pageHome() {
   const sale = filterProducts({ tab: "sale" }).slice(0, 4);
   const cats = categories().slice(0, 3);
   const catTiles = cats.map(c => {
-    const img = CONFIG.categoryImages[c] || CONFIG.genericImage;
+    const img = categoryImage(c);
     const n = state.products.filter(p => p.category === c).length;
     return `<a class="cat" href="#/shop?cat=${encodeURIComponent(c)}">
       <img src="${img}" alt="${esc(c)}" loading="lazy">
@@ -198,7 +198,7 @@ function pageHome() {
   const hero = `
   <section class="hero wrap">
     <div class="hero-media">
-      <img src="${CONFIG.heroImage}" alt="${esc(storeName())}" fetchpriority="high">
+      <img src="${esc(heroImage())}" alt="${esc(storeName())}" fetchpriority="high">
       <div class="hero-dots"><span class="on"></span><span></span><span></span></div>
     </div>
     <div class="hero-card">
@@ -234,7 +234,7 @@ function pageHome() {
       <div><h2>إطلالات من عندنا</h2><p>أفكار بسيطة تلبسيها كل يوم.</p></div>
     </div>
     <div class="cats">
-      ${CONFIG.lookImages.map((src, i) => `<div class="cat"><img src="${src}" alt="إطلالة ${i + 1}" loading="lazy"></div>`).join("")}
+      ${lookImages().map((src, i) => `<div class="cat"><img src="${esc(src)}" alt="إطلالة ${i + 1}" loading="lazy"></div>`).join("")}
     </div>
   </section>`;
 

@@ -120,6 +120,7 @@ function normImage(src) {
   const drive = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([A-Za-z0-9_-]{10,})/);
   if (drive) return "https://drive.google.com/thumbnail?id=" + drive[1] + "&sz=w1200";
   if (/^https?:\/\//i.test(s)) return s;
+  if (/^(img\/|\.\/|\/)/.test(s)) return s;
   return "";
 }
 
@@ -159,7 +160,7 @@ function buildFromRows(rows) {
       sizes,
       colors,
       desc: cell(r, I.desc),
-      image: normImage(cell(r, I.img)) || CONFIG.placeholderImages[name] || CONFIG.categoryImages[slugCat(cell(r, I.cat))] || CONFIG.genericImage,
+      image: normImage(cell(r, I.img)) || CONFIG.placeholderImages[name] || categoryImage(slugCat(cell(r, I.cat))),
       isPlaceholder: !normImage(cell(r, I.img)),
       available: price > 0
     });
@@ -224,6 +225,20 @@ function paymentMethods() {
   const insta = setting("انستا باي", "");
   if (insta) out.push({ id: "instapay", label: "إنستا باي", note: "بنبعتلك عنوان إنستا باي في رسالة بعد تأكيد الطلب.", number: insta });
   return out;
+}
+
+/* صور الصفحة (بتتغير من الشيت من غير كود) */
+function heroImage() { return normImage(setting("صورة الهيرو", "")) || CONFIG.heroImage; }
+function categoryImage(cat) {
+  return normImage(setting("صورة قسم " + cat, "")) || CONFIG.categoryImages[cat] || CONFIG.genericImage;
+}
+function lookImages() {
+  const out = [];
+  for (let i = 1; i <= 6; i++) {
+    const v = normImage(setting("صورة إطلالة " + i, ""));
+    if (v) out.push(v);
+  }
+  return out.length ? out : CONFIG.lookImages;
 }
 
 /* ---------------- منتجات ---------------- */
