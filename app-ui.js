@@ -213,7 +213,7 @@ function pageHome() {
 
   const band = `
   <section class="section tight wrap">
-    <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:14px">
+    <div class="feats">
       ${[
         [ICON.truck, "توصيل لكل المحافظات", shippingCost() ? "الشحن " + money(shippingCost()) + (freeShipOver() ? " · مجاني فوق " + money(freeShipOver()) : "") : "بنحدد الشحن حسب المحافظة"],
         [ICON.cash, "دفع عند الاستلام", "تدفعي للمندوب لما الطلب يوصلك"],
