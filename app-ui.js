@@ -199,15 +199,15 @@ function pageHome() {
   <section class="hero wrap">
     <div class="hero-media">
       <img src="${CONFIG.heroImage}" alt="${esc(storeName())}" fetchpriority="high">
-      <div class="hero-card">
-        <h1>تشكيلة جديدة<br>لكل يوم</h1>
-        <p>قطع مختارة بأسعار واضحة، وتوصيل لكل المحافظات. اختاري، ابعتيلنا الطلب، وإحنا نكمل معاك.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#/shop">تسوّقي الآن</a>
-          <a class="btn btn-outline" href="#/shop?tab=sale">شوفي العروض</a>
-        </div>
-      </div>
       <div class="hero-dots"><span class="on"></span><span></span><span></span></div>
+    </div>
+    <div class="hero-card">
+      <h1>تشكيلة جديدة<br>لكل يوم</h1>
+      <p>قطع مختارة بأسعار واضحة، وتوصيل لكل المحافظات. اختاري، ابعتيلنا الطلب، وإحنا نكمل معاك.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#/shop">تسوّقي الآن</a>
+        <a class="btn btn-outline" href="#/shop?tab=sale">شوفي العروض</a>
+      </div>
     </div>
   </section>`;
 
