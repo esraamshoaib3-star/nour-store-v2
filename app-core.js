@@ -16,6 +16,9 @@ const CONFIG = {
   useSheetWhatsapp: true,
   waFallback: "201000000000",
   currency: "ج.م",
+  // رابط تطبيق Apps Script اللي بيستقبل الطلبات (خطوات SETUP-ORDERS.md).
+  // فاضي = الطلب بيروح على واتساب زي الأول.
+  orderEndpoint: "",
   freeShipDefault: 0,
   // صور مؤقتة (Pexels) مربوطة باسم القطعة. أول ما تحطي رابط في عمود «الصورة» في الشيت،
   // الصورة دي بتتشال ويظهر رابطك بدالها. التفاصيل في PLACEHOLDERS.md
@@ -404,6 +407,35 @@ function waLink(text) {
 function instagramLink() {
   const h = instagramHandle();
   return h ? "https://ig.me/m/" + encodeURIComponent(h) : "";
+}
+
+/* ---------------- إرسال الطلب ---------------- */
+async function postOrder(order) {
+  const url = CONFIG.orderEndpoint;
+  if (!url) return { ok: false, skipped: true };
+  const payload = {
+    number: order.number,
+    at: new Date(order.at).toISOString(),
+    customer: order.customer,
+    paymentLabel: order.paymentLabel,
+    items: order.items.map(l => ({ name: l.name, size: l.size, color: l.color, qty: l.qty, lineTotal: l.price * l.qty })),
+    total: order.totals.total,
+    message: order.message
+  };
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      redirect: "follow"
+    });
+    const txt = await res.text();
+    let ok = res.ok;
+    try { const j = JSON.parse(txt); if (j && j.ok === false) ok = false; } catch (e) {}
+    return { ok: ok };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
 }
 
 /* ---------------- توست ---------------- */

@@ -193,8 +193,8 @@ function pageOrder(number) {
     : "";
   return `<div class="wrap"><div class="panel">
     <div class="okmark">${ICON.check}</div>
-    <h1>طلبك اتسجل</h1>
-    <p class="muted small" style="margin-top:6px">رقم الطلب <span class="ordno">${esc(order.number)}</span> — ابعتيه للمتجر على واتساب عشان يتأكد.</p>
+    <h1>${order.sendFailed ? "طلبك محفوظ على جهازك" : "طلبك اتسجل"}</h1>
+    <p class="muted small" style="margin-top:6px">رقم الطلب <span class="ordno">${esc(order.number)}</span> — ${order.sendFailed ? "الموقع مقدرش يبعته للمتجر، فابعته على واتساب من الزرار اللي تحت." : (CONFIG.orderEndpoint ? "وصل للمتجر، وهيتواصلوا معاك على واتساب للتأكيد." : "ابعته للمتجر على واتساب عشان يتأكد.")}</p>
 
     <div class="order-items">
       ${order.items.map(l => `<div class="row"><span>${esc(l.name)}${[l.size, l.color].filter(Boolean).length ? " (" + [l.size, l.color].filter(Boolean).map(esc).join(" / ") + ")" : ""} × ${l.qty}</span><span>${money(l.price * l.qty)}</span></div>`).join("")}
@@ -340,6 +340,16 @@ function handleCheckout(form) {
   saveCart();
   clearPromo();
 
+  if (CONFIG.orderEndpoint) {
+    const btn = form.querySelector('button[type=submit]');
+    if (btn) { btn.disabled = true; btn.textContent = "بنبعت الطلب…"; }
+    postOrder(order).then(res => {
+      const idx = state.orders.findIndex(o => o.number === order.number);
+      if (idx >= 0) { state.orders[idx].sent = !!res.ok; state.orders[idx].sendFailed = !res.ok; safeSet(LS.orders, state.orders); }
+      go("#/order/" + encodeURIComponent(order.number));
+    });
+    return;
+  }
   const link = waLink(order.message);
   try { window.open(link, "_blank", "noopener"); } catch (e) {}
   go("#/order/" + encodeURIComponent(order.number));
