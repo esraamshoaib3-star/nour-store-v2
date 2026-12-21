@@ -8,11 +8,13 @@ const CONFIG = {
   sheetCsv: "https://docs.google.com/spreadsheets/d/1KIeUUlTkKuoGA7-BNkZf_-TALwJkbEa_X--4Q3KC_YI/export?format=csv&gid=0",
   // شريط النسخة التجريبية. خليه false لما المتجر يبقى حقيقي.
   demoRibbon: true,
-  demoText: "نسخة تجريبية: الصور والقطع للعرض بس، والطلب بيتبعت للمتجر على واتساب.",
+  demoText: "نسخة تجريبية: الصور للعرض بس، ورقم واتساب المتجر لسه مش متحدد — الطلبات مش بتوصل لحد.",
   // كود الخصم المذكور في إعلان الشيت. غيّريه أو سيبيه فاضي لو مش عايزينه.
   promo: { code: "WELCOME10", percent: 10 },
-  // رقم واتساب بديل لو الشيت مفيهوش رقم.
-  waFallback: "",
+  // النسخة التجريبية مش بتستخدم رقم واتساب حقيقي. لما يبقى فيه رقم شغل رسمي،
+  // خلي useSheetWhatsapp = true (أو حط الرقم في waFallback) وامسحي رقم العيّنة ده.
+  useSheetWhatsapp: false,
+  waFallback: "201000000000",
   currency: "ج.م",
   freeShipDefault: 0,
   // صور مؤقتة (Pexels) مربوطة باسم القطعة. أول ما تحطي رابط في عمود «الصورة» في الشيت،
@@ -205,8 +207,9 @@ function storeDesc() { return setting("الوصف", ""); }
 function shippingCost() { return num(setting("الشحن", "0")); }
 function freeShipOver() { return num(setting("شحن مجاني فوق", "0")); }
 function waNumber() {
-  const raw = setting("واتساب", CONFIG.waFallback).replace(/[^\d]/g, "");
-  return raw;
+  const fromSheet = setting("واتساب", "").replace(/[^\d]/g, "");
+  const chosen = CONFIG.useSheetWhatsapp && fromSheet ? fromSheet : CONFIG.waFallback;
+  return String(chosen || "").replace(/[^\d]/g, "");
 }
 function instagramHandle() {
   return setting("انستجرام", "").replace(/^@/, "").replace(/^https?:\/\/instagram\.com\//i, "").replace(/\/$/, "");
