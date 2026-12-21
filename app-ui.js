@@ -158,7 +158,7 @@ function productCard(p) {
   return `
   <article class="card">
     <a class="card-media" href="#/product/${p.id}" aria-label="${esc(p.name)}">
-      <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" width="600" height="800">
+      <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="600" height="800">
       ${badge}
     </a>
     <button class="card-fav ${fav ? "on" : ""}" data-act="wish" data-id="${p.id}" aria-label="المفضلة">${ICON.heart}</button>

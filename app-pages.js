@@ -44,7 +44,7 @@ function render() {
       default: html = emptyPage("الصفحة مش موجودة", "يمكن اللينك قديم أو مكتوب غلط.", "#/", "الرجوع للرئيسية");
     }
   }
-  if (state.error) html = `<div class="wrap" style="padding-top:14px"><div class="notice warn">${esc(state.error)}</div></div>` + html;
+  if (state.error) html = `<div class="wrap" style="padding-top:14px"><div class="notice warn">${esc(state.error)} <button class="btn btn-sm btn-outline" style="margin-inline-start:8px" data-act="retry-sheet">جرّبي تاني</button></div></div>` + html;
   host.innerHTML = html;
   renderHeader(); renderMobnav();
   window.scrollTo(0, 0);
@@ -361,6 +361,11 @@ function bindEvents() {
     if (!el) return;
     const act = el.getAttribute("data-act");
 
+    if (act === "retry-sheet") {
+      toast("بنحاول تاني…");
+      fetchSheet();
+      return;
+    }
     if (act === "drawer-open") { $("#drawer").classList.add("open"); return; }
     if (act === "drawer-close") { $("#drawer").classList.remove("open"); return; }
 

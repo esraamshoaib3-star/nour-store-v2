@@ -3,7 +3,9 @@
    ملف البيانات والمنطق: الشيت، السلة، المفضلة، الطلبات
    ============================================================ */
 
-const BUILD = "1797861968";
+const BUILD = "1797862893";
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const SHEET_TIMEOUT_MS = 8000;
 
 const CONFIG = {
   // شيت العميلة (نفس شيت نور ستور الحالي). الأعمدة بتتقري بالاسم مش بالترتيب.
@@ -170,37 +172,66 @@ function buildFromRows(rows) {
   return { settings, products };
 }
 
-async function loadSheet() {
-  state.loading = true;
-  state.error = "";
+function applySnapshot(snap) {
+  if (!snap) return false;
+  if (snap.settings) state.settings = snap.settings;
+  if (snap.products && snap.products.length) state.products = snap.products;
+  return !!(state.products.length);
+}
+
+function loadSheet() {
+  const cached = safeGet(LS.sheet, null);
+  if (applySnapshot(cached)) {
+    state.loading = false;
+    state.sheetOk = true;
+    reconcileCart();
+    applySettingsToChrome();
+    render();
+    if (Date.now() - (cached.at || 0) < CACHE_TTL_MS) return;
+  } else {
+    state.loading = true;
+    render();
+  }
+  fetchSheet();
+}
+
+async function fetchSheet() {
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, SHEET_TIMEOUT_MS);
   try {
-    const res = await fetch(CONFIG.sheetCsv + "&cachebust=" + Date.now(), { cache: "no-store" });
+    const res = await fetch(CONFIG.sheetCsv + "&cachebust=" + Math.floor(Date.now() / 60000), {
+      cache: "no-store",
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    clearTimeout(timer);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const text = await res.text();
-    if (!/الاسم|النوع/.test(text)) throw new Error("محتوى غير متوقع");
-    const rows = parseCSV(text);
-    const built = buildFromRows(rows);
-    if (!built.products.length) throw new Error("مفيش منتجات في الشيت");
+    if (!/الاسم|النوع/.test(text)) throw new Error("bad content");
+    const built = buildFromRows(parseCSV(text));
+    if (!built.products.length) throw new Error("no products");
+    const before = state.products.map(function (p) { return p.id + p.price; }).join(",");
     state.settings = built.settings;
     state.products = built.products;
     state.sheetOk = true;
+    state.error = "";
     safeSet(LS.sheet, { at: Date.now(), settings: built.settings, products: built.products });
     reconcileCart();
+    const after = state.products.map(function (p) { return p.id + p.price; }).join(",");
+    const routeNow = (location.hash || "#/").replace(/^#\//, "").split("/")[0] || "home";
+    applySettingsToChrome();
+    if (before !== after && (routeNow === "home" || routeNow === "shop" || routeNow === "product")) render();
   } catch (err) {
+    clearTimeout(timer);
+    const aborted = err && err.name === "AbortError";
     state.sheetOk = false;
-    const cached = safeGet(LS.sheet, null);
-    if (cached && cached.products && cached.products.length) {
-      state.settings = cached.settings || {};
-      state.products = cached.products;
-      state.error = "الشيت مش راضي يفتح دلوقتي، فبنعرض آخر نسخة محفوظة.";
-      reconcileCart();
-    } else {
-      state.error = "مش قادرين نحمّل المنتجات دلوقتي. جرّبي تحديث الصفحة.";
-    }
+    state.error = state.products.length ? "" : (aborted
+      ? "الشيت بياخد وقت طويل في الفتح. جرّبي تحديث الصفحة."
+      : "مش قادرين نحمّل المنتجات دلوقتي. جرّبي تحديث الصفحة.");
+  } finally {
+    state.loading = false;
+    applySettingsToChrome();
+    render();
   }
-  state.loading = false;
-  applySettingsToChrome();
-  render();
 }
 
 /* ---------------- إعدادات مشتقة ---------------- */
