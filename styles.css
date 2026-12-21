@@ -149,7 +149,7 @@ header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);ba
 /* ---------- product page ---------- */
 .pdp{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;padding-top:22px}
 .pdp-media{border-radius:20px;overflow:hidden;background:var(--soft);position:relative}
-.pdp-media img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 28%}
+.pdp-media img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center 28%}
 .pdp-thumbs{display:flex;gap:8px;margin-top:10px}
 .pdp-thumbs img{width:64px;height:80px;object-fit:cover;border-radius:8px;opacity:.75;cursor:pointer;border:1px solid var(--line)}
 .pdp-thumbs img.on{opacity:1;border-color:var(--brand)}
