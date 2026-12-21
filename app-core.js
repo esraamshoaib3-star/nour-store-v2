@@ -8,12 +8,12 @@ const CONFIG = {
   sheetCsv: "https://docs.google.com/spreadsheets/d/1KIeUUlTkKuoGA7-BNkZf_-TALwJkbEa_X--4Q3KC_YI/export?format=csv&gid=0",
   // شريط النسخة التجريبية. خليه false لما المتجر يبقى حقيقي.
   demoRibbon: true,
-  demoText: "نسخة تجريبية: الصور للعرض بس، ورقم واتساب المتجر لسه مش متحدد — الطلبات مش بتوصل لحد.",
+  demoText: "نسخة تجريبية: الصور للعرض بس. الطلب بيتبعت للمتجر على واتساب.",
   // كود الخصم المذكور في إعلان الشيت. غيّريه أو سيبيه فاضي لو مش عايزينه.
   promo: { code: "WELCOME10", percent: 10 },
   // النسخة التجريبية مش بتستخدم رقم واتساب حقيقي. لما يبقى فيه رقم شغل رسمي،
   // خلي useSheetWhatsapp = true (أو حط الرقم في waFallback) وامسحي رقم العيّنة ده.
-  useSheetWhatsapp: false,
+  useSheetWhatsapp: true,
   waFallback: "201000000000",
   currency: "ج.م",
   freeShipDefault: 0,
