@@ -284,8 +284,8 @@ footer.site{background:var(--soft);border-top:1px solid var(--line);margin-top:4
   .logo-name{font-size:19px}
   .hero{display:block;margin-top:10px}
   .hero-media{order:0}
-  .hero-media img{height:460px;object-position:center 20%}
-  .hero-card{position:relative;order:0;inset:auto;transform:none;max-width:none;background:rgba(255,255,255,.96);border-radius:16px;margin:-38px 14px 0;padding:18px 18px 20px;box-shadow:var(--shadow)}
+  .hero-media img{height:470px;object-position:center 18%}
+  .hero-card{position:relative;order:0;inset:auto;transform:none;max-width:none;background:rgba(255,255,255,.96);border-radius:16px;margin:-26px 14px 0;padding:18px 18px 20px;box-shadow:var(--shadow)}
   .hero-card h1{font-size:23px}
   .hero-dots{display:none}
   .grid{grid-template-columns:repeat(2,1fr);gap:12px}
