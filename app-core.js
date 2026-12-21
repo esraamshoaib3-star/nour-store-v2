@@ -3,7 +3,7 @@
    ملف البيانات والمنطق: الشيت، السلة، المفضلة، الطلبات
    ============================================================ */
 
-const BUILD = "1797866351";
+const BUILD = "1797866388";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const SHEET_TIMEOUT_MS = 8000;
 
@@ -11,7 +11,7 @@ const CONFIG = {
   // شيت العميلة (نفس شيت نور ستور الحالي). الأعمدة بتتقري بالاسم مش بالترتيب.
   sheetCsv: "https://docs.google.com/spreadsheets/d/1KIeUUlTkKuoGA7-BNkZf_-TALwJkbEa_X--4Q3KC_YI/export?format=csv&gid=0",
   // شريط النسخة التجريبية. خليه false لما المتجر يبقى حقيقي.
-  demoRibbon: true,
+  demoRibbon: false,
   demoText: "نسخة تجريبية: الصور للعرض بس. الطلب بيتبعت للمتجر على واتساب.",
   // كود الخصم المذكور في إعلان الشيت. غيّريه أو سيبيه فاضي لو مش عايزينه.
   promo: { code: "WELCOME10", percent: 10 },
