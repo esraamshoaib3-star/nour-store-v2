@@ -77,7 +77,7 @@ header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);ba
 /* ---------- hero ---------- */
 .hero{position:relative;margin-top:18px;display:grid;grid-template-columns:1.02fr .98fr;gap:34px;align-items:center}
 .hero-media{position:relative;border-radius:22px;overflow:hidden;background:var(--soft);order:2}
-.hero-media img{width:100%;height:520px;object-fit:cover;object-position:center 24%}
+.hero-media img{width:100%;height:520px;object-fit:cover;object-position:center 72%}
 .hero-card{position:static;order:1;inset:auto;transform:none;z-index:2;background:transparent;border-radius:0;padding:0;max-width:440px;box-shadow:none}
 .hero-card h1{font-size:30px;line-height:1.25;letter-spacing:-.2px}
 .hero-card p{margin-top:10px;color:var(--ink2);font-size:14px}
@@ -284,7 +284,7 @@ footer.site{background:var(--soft);border-top:1px solid var(--line);margin-top:4
   .logo-name{font-size:19px}
   .hero{display:block;margin-top:10px}
   .hero-media{order:0}
-  .hero-media img{height:470px;object-position:center 18%}
+  .hero-media img{height:470px;object-position:center 50%}
   .hero-card{position:relative;order:0;inset:auto;transform:none;max-width:none;background:rgba(255,255,255,.96);border-radius:16px;margin:-26px 14px 0;padding:18px 18px 20px;box-shadow:var(--shadow)}
   .hero-card h1{font-size:23px}
   .hero-dots{display:none}
