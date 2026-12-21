@@ -1,15 +1,12 @@
-/**
- * نور ستور — استقبال الطلبات من الموقع
- * بيربط الموقع بشيت «نور ستور — الطلبات (خاص)».
- * الطريقة كاملة في SETUP-ORDERS.md
- */
+/** نور ستور — استقبال الطلبات (سكريبت مستقل) */
+var SHEET_ID = '1VFjJV0vaSp1WX6r5R0WBa2nOPCUtxR4gVO44VMzJ36k';
 var SHEET_NAME = 'الطلبات';
 var NOTIFY_EMAIL = 'esraamshoaib3@gmail.com';
 
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = SpreadsheetApp.openById(SHEET_ID);
     var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
     if (sh.getLastRow() === 0) {
       sh.appendRow(['رقم الطلب','التاريخ','الاسم','الموبايل','المحافظة','العنوان','الدفع','ملاحظات','القطع','الإجمالي','الحالة']);
