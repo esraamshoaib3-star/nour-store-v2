@@ -75,10 +75,10 @@ header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);ba
 .drawer-close{position:absolute;inset-inline-start:12px;top:12px}
 
 /* ---------- hero ---------- */
-.hero{position:relative;margin-top:18px}
-.hero-media{position:relative;border-radius:22px;overflow:hidden;background:var(--soft)}
-.hero-media img{width:100%;height:min(58vw,420px);object-fit:cover;object-position:center 30%}
-.hero-card{position:absolute;inset-inline-start:28px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.96);backdrop-filter:blur(4px);border-radius:20px;padding:26px 28px;max-width:380px;box-shadow:var(--shadow)}
+.hero{position:relative;margin-top:18px;display:grid;grid-template-columns:1.02fr .98fr;gap:34px;align-items:center}
+.hero-media{position:relative;border-radius:22px;overflow:hidden;background:var(--soft);order:2}
+.hero-media img{width:100%;height:520px;object-fit:cover;object-position:center 24%}
+.hero-card{position:static;order:1;inset:auto;transform:none;z-index:2;background:transparent;border-radius:0;padding:0;max-width:440px;box-shadow:none}
 .hero-card h1{font-size:30px;line-height:1.25;letter-spacing:-.2px}
 .hero-card p{margin-top:10px;color:var(--ink2);font-size:14px}
 .hero-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
@@ -282,9 +282,10 @@ footer.site{background:var(--soft);border-top:1px solid var(--line);margin-top:4
   .head-in{height:58px;gap:8px}
   .logo-sub{display:none}
   .logo-name{font-size:19px}
-  .hero{margin-top:10px}
-  .hero-media img{height:330px}
-  .hero-card{position:relative;inset:auto;transform:none;max-width:none;border-radius:16px;margin:-38px 14px 0;padding:18px 18px 20px}
+  .hero{display:block;margin-top:10px}
+  .hero-media{order:0}
+  .hero-media img{height:460px;object-position:center 20%}
+  .hero-card{position:relative;order:0;inset:auto;transform:none;max-width:none;background:rgba(255,255,255,.96);border-radius:16px;margin:-38px 14px 0;padding:18px 18px 20px;box-shadow:var(--shadow)}
   .hero-card h1{font-size:23px}
   .hero-dots{display:none}
   .grid{grid-template-columns:repeat(2,1fr);gap:12px}
