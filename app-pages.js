@@ -194,7 +194,7 @@ function pageOrder(number) {
   return `<div class="wrap"><div class="panel">
     <div class="okmark">${ICON.check}</div>
     <h1>${order.sendFailed ? "طلبك محفوظ على جهازك" : "طلبك اتسجل"}</h1>
-    <p class="muted small" style="margin-top:6px">رقم الطلب <span class="ordno">${esc(order.number)}</span> — ${order.sendFailed ? "الموقع مقدرش يبعته للمتجر، فابعته على واتساب من الزرار اللي تحت." : (CONFIG.orderEndpoint ? "وصل للمتجر، وهيتواصلوا معاك على واتساب للتأكيد." : "ابعته للمتجر على واتساب عشان يتأكد.")}</p>
+    <p class="muted small" style="margin-top:6px">رقم الطلب <span class="ordno">${esc(order.number)}</span> — ${order.sendFailed ? "الموقع مقدرش يبعته للمتجر، فابعته على واتساب من الزرار اللي تحت." : (CONFIG.orderEndpoint ? "المتجر هيأكده معاك على واتساب." : "ابعته للمتجر على واتساب عشان يتأكد.")}</p>
 
     <div class="order-items">
       ${order.items.map(l => `<div class="row"><span>${esc(l.name)}${[l.size, l.color].filter(Boolean).length ? " (" + [l.size, l.color].filter(Boolean).map(esc).join(" / ") + ")" : ""} × ${l.qty}</span><span>${money(l.price * l.qty)}</span></div>`).join("")}
