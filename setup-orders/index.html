@@ -37,21 +37,20 @@ code.inl{background:#f0e8dc;border-radius:6px;padding:1px 6px;direction:ltr;disp
     <button class="btn" id="copy">انسخ الكود</button>
     <div class="done" id="done"></div>
     <pre id="code">var SHEET_ID = &#x27;1VFjJV0vaSp1WX6r5R0WBa2nOPCUtxR4gVO44VMzJ36k&#x27;;
-var SHEET_NAME = &#x27;الطلبات&#x27;;
 var NOTIFY_EMAIL = &#x27;esraamshoaib3@gmail.com&#x27;;
 
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
     var ss = SpreadsheetApp.openById(SHEET_ID);
-    var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-    if (sh.getLastRow() === 0) {
-      sh.appendRow([&#x27;رقم الطلب&#x27;,&#x27;التاريخ&#x27;,&#x27;الاسم&#x27;,&#x27;الموبايل&#x27;,&#x27;المحافظة&#x27;,&#x27;العنوان&#x27;,&#x27;الدفع&#x27;,&#x27;ملاحظات&#x27;,&#x27;القطع&#x27;,&#x27;الإجمالي&#x27;,&#x27;الحالة&#x27;]);
-    }
-    var items = (data.items || []).map(function (l) {
-      return &#x27;• &#x27; + l.name + (l.size ? &#x27; / &#x27; + l.size : &#x27;&#x27;) + (l.color ? &#x27; / &#x27; + l.color : &#x27;&#x27;) + &#x27; × &#x27; + l.qty + &#x27; = &#x27; + l.lineTotal + &#x27; ج.م&#x27;;
-    }).join(&#x27;\n&#x27;);
+    var sh = ss.getSheets()[0];
     var c = data.customer || {};
+    var items = (data.items || []).map(function (l) {
+      var line = &#x27;- &#x27; + l.name;
+      if (l.size) { line = line + &#x27; / &#x27; + l.size; }
+      if (l.color) { line = line + &#x27; / &#x27; + l.color; }
+      return line + &#x27; x &#x27; + l.qty + &#x27; = &#x27; + l.lineTotal;
+    }).join(&#x27;\n&#x27;);
     sh.appendRow([
       data.number || &#x27;&#x27;,
       new Date(),
@@ -63,26 +62,23 @@ function doPost(e) {
       c.notes || &#x27;&#x27;,
       items,
       data.total || 0,
-      &#x27;جديد&#x27;
+      &#x27;\u062C\u062F\u064A\u062F&#x27;
     ]);
     if (NOTIFY_EMAIL) {
       MailApp.sendEmail({
         to: NOTIFY_EMAIL,
-        subject: &#x27;طلب جديد &#x27; + (data.number || &#x27;&#x27;) + &#x27; - &#x27; + (c.name || &#x27;&#x27;),
-        body: (data.message || items) + &#x27;\n\nشيت الطلبات: &#x27; + ss.getUrl()
+        subject: &#x27;New order &#x27; + (data.number || &#x27;&#x27;) + &#x27; - &#x27; + (c.name || &#x27;&#x27;),
+        body: (data.message || items) + &#x27;\n\n&#x27; + ss.getUrl()
       });
     }
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, number: data.number }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, number: data.number })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);
   }
 }
 
 function doGet() {
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, service: &#x27;nour-store-orders&#x27; }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
 }</pre>
     <button class="btn alt" id="copy2">انسخ الكود تاني</button>
   </div>
@@ -103,7 +99,7 @@ function doGet() {
       <li>اضغطي <b>نشر</b>، وبعدها <b>منح الوصول</b> ← اختاري حسابك ← <b>متقدم</b> (Advanced) ← <b>الانتقال إلى … (غير آمن)</b> ← <b>السماح</b> (Allow).</li>
       <li>هيظهرلك رابط طويل بينتهي بـ <code class="inl">/exec</code> — <b>انسخيه وابعتيه</b>.</li>
     </ol>
-    <div class="note">لو ظهرلك خطأ زي <b>SyntaxError</b>: امسحي كل حاجة من المحرر تاني (تحديد الكل ← حذف)، وتأكدي إن أول سطر هو <code class="inl">var SHEET_ID</code>، وبعدين الصقي تاني. الكود مفيهوش أي تعليقات ولا علامات <code class="inl">*</code>، فلو ظهرت علامة غريبة فهي من بقايا لصق قديم.</div>
+    <div class="note">لو ظهرلك خطأ زي <b>SyntaxError</b>: امسحي كل حاجة من المحرر تاني (تحديد الكل ← حذف)، وتأكدي إن أول سطر هو <code class="inl">var SHEET_ID</code>، وبعدين الصقي تاني. الكود إنجليزي بالكامل ومفيهوش أي تعليقات، فلو شفتي أي حرف عربي جوه المحرر يبقى ده لصق قديم — امسحيه وابدئي من جديد.</div>
   </div>
 
   <h2>3) إيه اللي متظبط في الكود</h2>
