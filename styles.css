@@ -2,9 +2,9 @@
 @font-face{font-family:'Amiri';src:url('fonts/amiri.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
 
 :root{
-  --ink:#111a15; --ink2:#39443d; --muted:#6d7873; --line:#e5e8e5;
-  --bg:#ffffff; --soft:#f5f7f5; --brand:#0e4f38; --brand-dark:#0a3a29; --brand-soft:#eaf2ed;
-  --sale:#a8432c; --gold:#a9863f;
+  --ink:#1c1713; --ink2:#3d352d; --muted:#7a6f63; --line:#e8e0d5;
+  --bg:#fffdf9; --soft:#f7f2ea; --brand:#4b3f33; --brand-dark:#372e24; --brand-soft:#f0e8dc;
+  --sale:#9d4a32; --gold:#a9863f;
   --r:16px; --r-sm:10px;
   --shadow:0 1px 2px rgba(16,26,21,.04), 0 8px 24px rgba(16,26,21,.06);
   --max:1200px;
