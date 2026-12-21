@@ -1,4 +1,3 @@
-/** نور ستور — استقبال الطلبات (سكريبت مستقل) */
 var SHEET_ID = '1VFjJV0vaSp1WX6r5R0WBa2nOPCUtxR4gVO44VMzJ36k';
 var SHEET_NAME = 'الطلبات';
 var NOTIFY_EMAIL = 'esraamshoaib3@gmail.com';
@@ -31,7 +30,7 @@ function doPost(e) {
     if (NOTIFY_EMAIL) {
       MailApp.sendEmail({
         to: NOTIFY_EMAIL,
-        subject: 'طلب جديد ' + (data.number || '') + ' — ' + (c.name || ''),
+        subject: 'طلب جديد ' + (data.number || '') + ' - ' + (c.name || ''),
         body: (data.message || items) + '\n\nشيت الطلبات: ' + ss.getUrl()
       });
     }

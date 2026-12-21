@@ -17,13 +17,14 @@ p{margin:8px 0}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;background:#4b3f33;color:#fff;margin:12px 0 6px}
 .btn:active{background:#372e24}
 .btn.alt{background:#fff;color:#4b3f33;border:1px solid #d9cfc0}
-pre{background:#1c1713;color:#f3ece2;border-radius:12px;padding:14px;overflow:auto;font-size:12px;line-height:1.6;direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:340px}
+pre{background:#1c1713;color:#f3ece2;border-radius:12px;padding:14px;overflow:auto;font-size:12px;line-height:1.6;direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:340px;white-space:pre;tab-size:2}
 ol{padding-inline-start:22px;margin:10px 0}
 ol li{margin:10px 0;font-size:14.5px}
 .k{background:#f0e8dc;border-radius:6px;padding:1px 6px;font-weight:700;white-space:nowrap}
 .note{background:#fdf4e3;border:1px solid #f0e0bd;border-radius:12px;padding:12px;font-size:13px;color:#6b4b12;margin-top:14px}
 code.inl{background:#f0e8dc;border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block;font-size:12.5px}
 .done{color:#2f6b4f;font-weight:700;font-size:13px;min-height:20px;margin-top:6px}
+.first{background:#eef5ef;border:1px solid #cfe3d8;border-radius:12px;padding:12px;font-size:14px;font-weight:700;color:#2f6b4f;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -35,8 +36,7 @@ code.inl{background:#f0e8dc;border-radius:6px;padding:1px 6px;direction:ltr;disp
     <h2 style="margin-top:0">1) انسخي الكود</h2>
     <button class="btn" id="copy">انسخ الكود</button>
     <div class="done" id="done"></div>
-    <pre id="code">/** نور ستور — استقبال الطلبات (سكريبت مستقل) */
-var SHEET_ID = &#x27;1VFjJV0vaSp1WX6r5R0WBa2nOPCUtxR4gVO44VMzJ36k&#x27;;
+    <pre id="code">var SHEET_ID = &#x27;1VFjJV0vaSp1WX6r5R0WBa2nOPCUtxR4gVO44VMzJ36k&#x27;;
 var SHEET_NAME = &#x27;الطلبات&#x27;;
 var NOTIFY_EMAIL = &#x27;esraamshoaib3@gmail.com&#x27;;
 
@@ -68,7 +68,7 @@ function doPost(e) {
     if (NOTIFY_EMAIL) {
       MailApp.sendEmail({
         to: NOTIFY_EMAIL,
-        subject: &#x27;طلب جديد &#x27; + (data.number || &#x27;&#x27;) + &#x27; — &#x27; + (c.name || &#x27;&#x27;),
+        subject: &#x27;طلب جديد &#x27; + (data.number || &#x27;&#x27;) + &#x27; - &#x27; + (c.name || &#x27;&#x27;),
         body: (data.message || items) + &#x27;\n\nشيت الطلبات: &#x27; + ss.getUrl()
       });
     }
@@ -89,12 +89,13 @@ function doGet() {
 
   <h2>2) الخطوات على أندرويد (Chrome)</h2>
   <div class="card">
+    <div class="first">قبل ما تلصقي، دوسي مطول ← تحديد الكل ← حذف، لازم المحرر يبقى فاضي تماماً.</div>
     <ol>
       <li>افتحي <span class="k">script.new</span> في Chrome. لو مفتحش، افتحي <span class="k">script.google.com</span> واضغطي <b>+</b> أو <b>مشروع جديد</b>.</li>
       <li>اضغطي على اسم المشروع فوق (<b>Untitled project</b>) وسمّيه <b>نور ستور — الطلبات</b>، واضغطي <b>إعادة تسمية</b>.</li>
-      <li>جوه المحرر: اضغطي مطوّلاً على الكود الموجود ← <b>تحديد الكل</b> ← <b>حذف</b> (أو من قائمة <b>⋮</b> ← <b>Select all</b>).</li>
+      <li>جوه المحرر: اضغطي مطوّلاً على الكود الموجود ← <b>تحديد الكل</b> ← <b>حذف</b> (أو من قائمة <b>⋮</b> ← <b>Select all</b>). لازم المحرر يبقى فاضي تماماً قبل اللصق.</li>
       <li>ارجعي هنا واضغطي <b>انسخ الكود</b>.</li>
-      <li>ارجعي للمحرر، اضغطي مطوّلاً في المكان الفاضي ← <b>لصق</b>.</li>
+      <li>ارجعي للمحرر، اضغطي مطوّلاً في المكان الفاضي ← <b>لصق</b>. أول سطر لازم يبقى <code class="inl">var SHEET_ID = '1VFj...'</code> — مفيش أي علامة قبلها.</li>
       <li>اضغطي أيقونة <b>الحفظ</b> (مربع فيه سهم، فوق على اليمين). لو مش ظاهرة: <b>⋮</b> ← <b>حفظ</b>.</li>
       <li>اضغطي <b>نشر</b> ← <b>عملية نشر جديدة</b>. (لو «نشر» مش ظاهر: <b>⋮</b> ← <b>Deploy</b>.)</li>
       <li>اضغطي على <b>اختيار نوع</b> (أو أيقونة الترس) واختاري <b>تطبيق ويب</b> / <b>Web app</b>.</li>
@@ -102,7 +103,7 @@ function doGet() {
       <li>اضغطي <b>نشر</b>، وبعدها <b>منح الوصول</b> ← اختاري حسابك ← <b>متقدم</b> (Advanced) ← <b>الانتقال إلى … (غير آمن)</b> ← <b>السماح</b> (Allow).</li>
       <li>هيظهرلك رابط طويل بينتهي بـ <code class="inl">/exec</code> — <b>انسخيه وابعتيه</b>.</li>
     </ol>
-    <div class="note">لو الشاشة ضيقة، لفّي الموبايل بالعرض. الأزرار ممكن تظهر بالإنجليزي لو حسابك إنجليزي — نفس الترتيب.</div>
+    <div class="note">لو ظهرلك خطأ زي <b>SyntaxError</b>: امسحي كل حاجة من المحرر تاني (تحديد الكل ← حذف)، وتأكدي إن أول سطر هو <code class="inl">var SHEET_ID</code>، وبعدين الصقي تاني. الكود مفيهوش أي تعليقات ولا علامات <code class="inl">*</code>، فلو ظهرت علامة غريبة فهي من بقايا لصق قديم.</div>
   </div>
 
   <h2>3) إيه اللي متظبط في الكود</h2>
