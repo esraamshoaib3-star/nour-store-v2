@@ -167,7 +167,7 @@ function productCard(p) {
       <div class="card-price">
         <span class="price-now">${p.available ? money(p.price) : "السعر قريباً"}</span>
         ${p.was ? `<span class="price-was">${money(p.was)}</span>` : ""}
-        ${off ? `<span class="price-off">-${off}%</span>` : ""}
+        ${off ? `<span class="price-off">خصم ${off}%</span>` : ""}
       </div>
       ${p.sizes.length ? `<div class="card-sizes">المقاسات: ${p.sizes.map(esc).join(" · ")}</div>` : ""}
     </div>
