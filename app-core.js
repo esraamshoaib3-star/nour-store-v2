@@ -3,7 +3,7 @@
    ملف البيانات والمنطق: الشيت، السلة، المفضلة، الطلبات
    ============================================================ */
 
-const BUILD = "1797867793";
+const BUILD = "1797868045";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const SHEET_TIMEOUT_MS = 8000;
 
@@ -29,7 +29,9 @@ const CONFIG = {
   categoryImages: { "حريمي": "img/cat-her.webp", "رجالي": "img/cat-men.webp", "كاجوال": "img/cat-casual.webp" },
   heroImage: "img/hero.webp",
   lookImages: ["img/look1.webp", "img/c3.webp", "img/look3.webp"],
-  genericImage: "img/look2.webp"
+  aboutImage: "img/about-store.webp",
+  bandImage: "img/band-rack.webp",
+  genericImage: "img/look1.webp"
 };
 
 const LS = {
@@ -256,6 +258,8 @@ function heroImage() { return normImage(setting("صورة الهيرو", "")) ||
 function categoryImage(cat) {
   return normImage(setting("صورة قسم " + cat, "")) || CONFIG.categoryImages[cat] || CONFIG.genericImage;
 }
+function aboutImage() { return normImage(setting("صورة المتجر", "")) || CONFIG.aboutImage; }
+function bandImage() { return normImage(setting("صورة الشريط", "")) || CONFIG.bandImage; }
 function lookImages() {
   const out = [];
   for (let i = 1; i <= 6; i++) {

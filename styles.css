@@ -267,6 +267,22 @@ footer.site{background:var(--soft);border-top:1px solid var(--line);margin-top:4
 .sk{background:linear-gradient(90deg,#f0f2f0 25%,#f7f8f7 37%,#f0f2f0 63%);background-size:400% 100%;animation:sh 1.3s infinite;border-radius:var(--r)}
 @keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
 
+
+/* ---------- about + collection teaser ---------- */
+.about{display:grid;grid-template-columns:.85fr 1.15fr;gap:30px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.about-media{border-radius:16px;overflow:hidden;background:var(--soft)}
+.about-media img{width:100%;height:460px;object-fit:cover;object-position:center 50%}
+.about-body h2{font-size:23px;letter-spacing:-.2px}
+.about-body p{margin-top:10px;color:var(--ink2);font-size:14px;line-height:1.85}
+.about-body .link-all{margin-top:16px}
+.teaser{display:grid;grid-template-columns:1.15fr .85fr;background:var(--brand-soft);border-radius:20px;overflow:hidden;align-items:stretch}
+.teaser-media{order:2;min-height:240px}
+.teaser-media img{width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.teaser-body{order:1;padding:26px 28px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px}
+.teaser-body h3{font-size:19px}
+.teaser-body p{font-size:13.5px;color:var(--ink2)}
+.teaser-body .btn{margin-top:10px}
+
 /* ---------- responsive ---------- */
 @media (max-width:1000px){
   .grid{grid-template-columns:repeat(3,1fr)}
@@ -288,6 +304,14 @@ footer.site{background:var(--soft);border-top:1px solid var(--line);margin-top:4
   .hero-card{position:relative;order:0;inset:auto;transform:none;max-width:none;background:rgba(255,255,255,.96);border-radius:16px;margin:-26px 14px 0;padding:18px 18px 20px;box-shadow:var(--shadow)}
   .hero-card h1{font-size:23px}
   .hero-dots{display:none}
+  .about{grid-template-columns:1fr;gap:14px;padding:14px}
+  .about-media img{height:240px}
+  .about-body h2{font-size:20px}
+  .about-body p{font-size:13.5px;line-height:1.8}
+  .teaser{grid-template-columns:1fr}
+  .teaser-media{order:0;min-height:0;height:190px}
+  .teaser-body{order:0;padding:18px 18px 20px}
+  .teaser-body h3{font-size:17px}
   .grid{grid-template-columns:repeat(2,1fr);gap:12px}
   .feats{grid-template-columns:1fr 1fr;gap:12px}
   .feat-d{font-size:11.5px}

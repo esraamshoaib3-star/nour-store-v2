@@ -227,6 +227,31 @@ function pageHome() {
     </div>
   </section>`;
 
+  const about = `
+  <section class="section wrap">
+    <div class="about">
+      <div class="about-media"><img src="${esc(aboutImage())}" alt="من داخل المتجر" loading="lazy"></div>
+      <div class="about-body">
+        <h2>عن المتجر</h2>
+        <p>كل قطعة عندنا بنختارها بنفسنا، وبنكتب مقاساتها وألوانها وسعرها قبل ما تنزل على الموقع، عشان تعرفي اللي بيوصلك بالظبط.</p>
+        <p>الطلب بيتم من الموقع في خطوتين، والدفع عند الاستلام، والتوصيل لكل المحافظات. ولو عندك سؤال عن قطعة أو مقاس، كلّمينا على واتساب وإحنا نساعدك تختاري.</p>
+        <a class="link-all" href="#/shop">اتفرجي على المنتجات ${ICON.arrow}</a>
+      </div>
+    </div>
+  </section>`;
+
+  const teaser = `
+  <section class="section wrap">
+    <div class="teaser">
+      <div class="teaser-media"><img src="${esc(bandImage())}" alt="قطع مختارة من المتجر" loading="lazy"></div>
+      <div class="teaser-body">
+        <h3>التشكيلة كاملة</h3>
+        <p>كل قطعة بصورة ومقاسات وألوان وسعر واضح، والدفع عند الاستلام.</p>
+        <a class="btn btn-primary btn-sm" href="#/shop">شوفي كل المنتجات</a>
+      </div>
+    </div>
+  </section>`;
+
   const look = `
   <section class="section wrap">
     <div class="sec-head">
@@ -269,6 +294,8 @@ function pageHome() {
     <div class="grid">${sale.map(productCard).join("")}</div>
   </section>` : ""}
   ${look}
+  ${about}
+  ${teaser}
   ${newsletterBand()}`;
 }
 
