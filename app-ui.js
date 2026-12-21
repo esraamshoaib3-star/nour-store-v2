@@ -199,7 +199,6 @@ function pageHome() {
   <section class="hero wrap">
     <div class="hero-media">
       <img src="${esc(heroImage())}" alt="${esc(storeName())}" fetchpriority="high">
-      <div class="hero-dots"><span class="on"></span><span></span><span></span></div>
     </div>
     <div class="hero-card">
       <h1>تشكيلة جديدة<br>لكل يوم</h1>
