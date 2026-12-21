@@ -204,7 +204,8 @@ function pageOrder(number) {
     </div>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-      <a class="btn btn-primary" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON.whatsapp} ابعتي الطلب على واتساب</a>
+      ${order.sendFailed ? `<a class="btn btn-primary" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON.whatsapp} ابعتي الطلب على واتساب</a>` : ""}
+      <a class="btn ${order.sendFailed ? "btn-outline" : "btn-primary"}" href="${waLink("مرحبًا، عندي سؤال عن طلب رقم " + order.number)}" target="_blank" rel="noopener">${ICON.whatsapp} اسألي عن الطلب على واتساب</a>
       <button class="btn btn-outline" data-act="copy" data-copy="${esc(msg)}">${ICON.copy} انسخي تفاصيل الطلب</button>
     </div>
 

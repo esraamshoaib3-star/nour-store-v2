@@ -3,7 +3,7 @@
    ملف البيانات والمنطق: الشيت، السلة، المفضلة، الطلبات
    ============================================================ */
 
-const BUILD = "1797863442";
+const BUILD = "1797865385";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const SHEET_TIMEOUT_MS = 8000;
 
@@ -22,7 +22,7 @@ const CONFIG = {
   currency: "ج.م",
   // رابط تطبيق Apps Script اللي بيستقبل الطلبات (خطوات SETUP-ORDERS.md).
   // فاضي = الطلب بيروح على واتساب زي الأول.
-  orderEndpoint: "",
+  orderEndpoint: "https://script.google.com/macros/s/AKfycbyQgc0eOR7Z3cZW5TidVPqpUBtF5eZY7EkocYyKo4uy3pGtPolAFb5Kp_IkLHMOYpMUTg/exec",
   freeShipDefault: 0,
   // صور مؤقتة (Pexels) مربوطة باسم القطعة. أول ما تحطي رابط في عمود «الصورة» في الشيت،
   // الصورة دي بتتشال ويظهر رابطك بدالها. التفاصيل في PLACEHOLDERS.md
@@ -466,28 +466,20 @@ async function postOrder(order) {
     at: new Date(order.at).toISOString(),
     customer: order.customer,
     paymentLabel: order.paymentLabel,
-    items: order.items.map(l => ({ name: l.name, size: l.size, color: l.color, qty: l.qty, lineTotal: l.price * l.qty })),
+    items: order.items.map(function (l) { return { name: l.name, size: l.size, color: l.color, qty: l.qty, lineTotal: l.price * l.qty }; }),
     total: order.totals.total,
     message: order.message
   };
-  const body = JSON.stringify(payload);
   try {
-    const res = await fetch(url, {
+    await fetch(url, {
       method: "POST",
+      mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: body,
-      redirect: "follow"
+      body: JSON.stringify(payload)
     });
-    const txt = await res.text();
-    let ok = res.ok;
-    try { const j = JSON.parse(txt); if (j && j.ok === false) ok = false; } catch (e) {}
-    if (ok) return { ok: true };
-  } catch (e) { /* بنجرب الطريقة التانية تحت */ }
-  try {
-    await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body });
     return { ok: true, opaque: true };
-  } catch (e2) {
-    return { ok: false, error: String(e2) };
+  } catch (e) {
+    return { ok: false, error: String(e) };
   }
 }
 
