@@ -272,15 +272,16 @@ footer.site{background:var(--soft);border-top:1px solid var(--line);margin-top:4
 .about{display:grid;grid-template-columns:.85fr 1.15fr;gap:30px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
 .about-media{border-radius:16px;overflow:hidden;background:var(--soft)}
 .about-media img{width:100%;height:460px;object-fit:cover;object-position:center 50%}
+.about-body{max-width:560px}
 .about-body h2{font-size:23px;letter-spacing:-.2px}
 .about-body p{margin-top:10px;color:var(--ink2);font-size:14px;line-height:1.85}
 .about-body .link-all{margin-top:16px}
 .teaser{display:grid;grid-template-columns:1.15fr .85fr;background:var(--brand-soft);border-radius:20px;overflow:hidden;align-items:stretch}
 .teaser-media{order:2;min-height:240px}
 .teaser-media img{width:100%;height:100%;object-fit:cover;object-position:center 42%}
-.teaser-body{order:1;padding:26px 28px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px}
+.teaser-body{order:1;padding:26px 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px}
 .teaser-body h3{font-size:19px}
-.teaser-body p{font-size:13.5px;color:var(--ink2)}
+.teaser-body p{font-size:13.5px;color:var(--ink2);max-width:340px}
 .teaser-body .btn{margin-top:10px}
 
 /* ---------- responsive ---------- */
