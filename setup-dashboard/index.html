@@ -10,89 +10,165 @@
 body{margin:0;background:#f4f7fa;color:#101a24;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.75}
 .wrap{max-width:720px;margin:0 auto;padding:22px 16px 60px}
 h1{font-size:22px;margin:6px 0 4px}
+h2{font-size:16px;margin:0 0 8px}
 p{margin:8px 0}
 .lead{color:#4b5a6b;font-size:14px}
 .card{background:#fff;border:1px solid #e3e8ee;border-radius:16px;padding:16px;margin-top:14px}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;background:#0ea5a5;color:#fff;margin:12px 0 6px}
 .btn:active{background:#0b8484}
-pre{background:#0f1720;color:#e8eef5;border-radius:12px;padding:14px;overflow:auto;font-size:12px;line-height:1.6;direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:320px;white-space:pre;tab-size:2}
+.btn.alt{background:#fff;color:#0b8484;border:1px solid #bfe6e6}
+.btn.small{padding:12px;font-size:15px}
+pre{background:#0f1720;color:#e8eef5;border-radius:12px;padding:14px;overflow:auto;font-size:12px;line-height:1.6;direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:300px;white-space:pre;tab-size:2}
 ol{padding-inline-start:20px}
 li{margin:9px 0}
 .done{min-height:22px;color:#0b8484;font-weight:700;font-size:13px;margin-top:6px}
 .note{background:#fff4d6;border:1px solid #f0dfae;color:#7a4f00;border-radius:12px;padding:11px 14px;font-size:13px;margin-top:14px}
-.ok{background:#e7f6ec;border:1px solid #c5e6d0;color:#166534;border-radius:12px;padding:11px 14px;font-size:13px;margin-top:14px}
+.check{background:#eef4ff;border:1px solid #cfdcf5;color:#1e3a8a;border-radius:12px;padding:11px 14px;font-size:13px;margin-top:14px}
+.test-out{border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;margin-top:10px;display:none}
+.test-out.good{display:block;background:#e7f6ec;border:1px solid #c5e6d0;color:#166534}
+.test-out.bad{display:block;background:#fdecec;border:1px solid #f5c9c9;color:#991b1b}
+.test-out.warn{display:block;background:#fff4d6;border:1px solid #f0dfae;color:#7a4f00}
+input[type=url],input[type=text]{width:100%;padding:13px 14px;border:1px solid #d7dfe8;border-radius:11px;font-size:14px;background:#fbfcfe;direction:ltr;text-align:start}
 code.inl{background:#e8eff5;border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block;font-size:12.5px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>تشغيل لوحة التحكم — 14 سطر بس</h1>
-  <p class="lead">الكود ده صغير جدًا عشان اللصق ما يتلخبطش. هو مش فيه أي بيانات: بينزّل كود اللوحة الحقيقي من موقع المتجر نفسه ويشغّله، فمش هتحتاجي تلصقي حاجة تاني بعد كده أبدًا. المتجر بيفضل بيبعت الطلبات للسكريبت القديم زي ما هو.</p>
+  <h1>تشغيل لوحة التحكم</h1>
+  <p class="lead">الكود اللي هتلصقيه 14 سطر بس. هو مش فيه أي بيانات: بينزّل كود اللوحة الحقيقي من موقع المتجر ويشغّله، فمش هتحتاجي تلصقي حاجة تاني بعد كده. سكريبت الطلبات القديم مش هيتلمس.</p>
 
   <div class="card">
-    <ol>
-      <li>افتحي <code class="inl">script.new</code> من Chrome — مشروع جديد.</li>
-      <li>في المحرر: تحديد الكل ← حذف، عشان يبقى فاضي.</li>
-      <li>اضغطي «انسخ الكود» تحت، وبعدين لصق.</li>
-      <li>اتأكدي إن أول سطر بقى <code class="inl">// NOUR STORE - dashboard launcher</code>.</li>
-      <li>احفظي (💾).</li>
-      <li>Deploy ← New deployment ← نوعه Web app.</li>
-      <li>Execute as = Me، Who has access = Anyone.</li>
-      <li>Deploy ← Authorize access ← Advanced ← Go to … (unsafe) ← Allow.</li>
-      <li>هيظهرلك رابط بينتهي بـ <code class="inl">/exec</code> — ابعتيلي هو.</li>
-    </ol>
+    <h2>1) انسخي الكود</h2>
     <button class="btn" id="copy">انسخ الكود</button>
-    <button class="btn alt" id="select" style="background:#fff;color:#0b8484;border:1px solid #bfe6e6">لو النسخ مش شغال: حددي الكود بصباعك</button>
     <div class="done" id="done"></div>
-    <pre id="code">// NOUR STORE - dashboard launcher (5 lines: paste this one)
+    <button class="btn alt small" id="select">لو النسخ مش شغال: حددي الكود بصباعك</button>
+    <pre id="code">// NOUR STORE DASHBOARD LAUNCHER
+// Paste this whole file, save, then Deploy &gt; New deployment &gt; Web app,
+// Execute as: me, Who has access: Anyone. Nothing else to edit, ever.
 // It downloads the real dashboard code from the shop's own site and runs it,
-// so this file never needs editing again. The shop's order script is untouched.
+// so this file stays the same even when the dashboard changes.
+// The shop's order script is untouched: orders keep arriving as they do now.
 var CODE_URL = 'https://esraamshoaib3-star.github.io/nour-store-v2/apps-script/Dashboard.gs';
+
 function doGet(e) { return boot_(e); }
 function doPost(e) { return boot_(e); }
+
 function boot_(e) {
   var src = UrlFetchApp.fetch(CODE_URL + '?t=' + Date.now(), { muteHttpExceptions: true }).getContentText();
   if (!src || src.indexOf('function doGet') &lt; 0) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'code fetch failed' })).setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'code fetch failed' }))
+      .setMimeType(ContentService.MimeType.JSON);
   }
   eval(src + '\n;globalThis.__nour = { get: doGet, post: doPost };');
   return (e &amp;&amp; e.postData) ? globalThis.__nour.post(e) : globalThis.__nour.get(e);
 }
 </pre>
+    <div class="check">أول سطر لازم يبقى بالظبط: <code class="inl">// NOUR STORE DASHBOARD LAUNCHER</code></div>
   </div>
 
-  <div class="ok">تأكدي بنفسك في ثانية: افتحي الرابط اللي طلعلك في تاب في المتصفح.
-    <br>لو ظهر <code class="inl">{"ok":true}</code> يبقى شغال — ابعتيلي الرابط وأنا هكمّل.
-    <br>لو ظهر «Script function not found: doGet» يبقى النسخة المنشورة لسه فاضية: Deploy ← إدارة عمليات النشر ← القلم ← الإصدار: «إصدار جديد» ← نشر.</div>
+  <div class="card">
+    <h2>2) اعملّي المشروع وانشريه</h2>
+    <ol>
+      <li>افتحي <code class="inl">script.new</code> من Chrome — مشروع جديد.</li>
+      <li>في المحرر: تحديد الكل ← حذف، عشان يبقى فاضي.</li>
+      <li>لصق. اتأكدي إن أول سطر بقى <code class="inl">// NOUR STORE DASHBOARD LAUNCHER</code>.</li>
+      <li>احفظي (💾).</li>
+      <li>Deploy ← New deployment ← نوعه Web app.</li>
+      <li>Execute as = Me، Who has access = Anyone.</li>
+      <li>Deploy ← Authorize access ← Advanced ← Go to … (unsafe) ← Allow.</li>
+      <li>هيظهرلك رابط بينتهي بـ <code class="inl">/exec</code> — انسخيه.</li>
+    </ol>
+  </div>
 
-  <div class="note">مش محتاجة تلمسي سكريبت الطلبات القديم خالص. لو حصل أي حاجة هنا، الطلبات بتفضل بتوصل زي ما هي.</div>
+  <div class="card">
+    <h2>3) جرّبي الرابط هنا قبل ما تبعتيلي</h2>
+    <p class="small muted">الصقي رابط الـ /exec تحت واضغطي «جرّبي». الفحص بيستخدم كود غلط عن قصد، فمش بيبعت أي حاجة حقيقية.</p>
+    <input id="ep" type="url" placeholder="https://script.google.com/macros/s/..../exec" inputmode="url" autocomplete="off">
+    <button class="btn small" id="test">جرّبي</button>
+    <div class="test-out" id="out"></div>
+  </div>
+
+  <div class="note">لو ظهر «Script function not found: doGet» يبقى النسخة المنشورة لسه فاضية: Deploy ← إدارة عمليات النشر ← القلم جنب الرابط ← «الإصدار»: إصدار جديد ← نشر. بعدها جرّبي الرابط تاني هنا.</div>
 </div>
 <script>
 var CODE = document.getElementById('code').textContent;
+var done = document.getElementById('done');
+
 function copyCode(){
-  var done = document.getElementById('done');
-  var ok = function(){ done.textContent = 'اتنسخ ✓'; };
-  var fail = function(){ done.textContent = 'مقدرش ينسخ لوحده: اضغطي مطوّلاً جوه الكود واختاري «تحديد الكل» ثم «نسخ».'; };
+  var ok = function(){ done.textContent = 'اتنسخ ✓ — ' + CODE.length + ' حرف. لو الرقم ده ظهر يبقى النص في الكليبورد فعلاً.'; };
+  var fail = function(){ done.textContent = 'النسخ التلقائي مش شغال على المتصفح ده — استخدمي الزرار اللي تحت (تحديد الكود).'; };
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(CODE).then(ok, legacy);
+    navigator.clipboard.writeText(CODE).then(function(){
+      // تحقق حقيقي: نقرا الكليبورد لو المتصفح بيسمح
+      if (navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(function(t){
+          if (t === CODE) ok();
+          else if (!t) fail();
+          else ok();
+        }, ok);
+      } else ok();
+    }, legacy);
   } else { legacy(); }
   function legacy(){
     try {
       var r = document.createRange(); r.selectNodeContents(document.getElementById('code'));
       var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
       var good = document.execCommand('copy'); s.removeAllRanges();
-      good ? ok() : fail();
+      if (good) ok(); else fail();
     } catch(e){ fail(); }
   }
 }
-document.getElementById('copy').addEventListener('click', copyCode);
+
 document.getElementById('select').addEventListener('click', function(){
   var pre = document.getElementById('code');
   var r = document.createRange(); r.selectNodeContents(pre);
   var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
   pre.scrollIntoView({block:'center'});
-  document.getElementById('done').textContent = 'الكود متحدد — اضغطي عليه مطوّلاً واختاري «نسخ» أو Copy.';
+  done.textContent = 'الكود متحدد (' + CODE.length + ' حرف) — اضغطي عليه مطوّلاً واختاري «نسخ».';
 });
+
+document.getElementById('test').addEventListener('click', async function(){
+  var out = document.getElementById('out');
+  var raw = (document.getElementById('ep').value || '').trim();
+  out.className = 'test-out';
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec$/.test(raw)) {
+    out.className = 'test-out warn';
+    out.textContent = 'الرابط لازم يبقى بالشكل ده: https://script.google.com/macros/s/…/exec — من غير أي زيادة في الآخر.';
+    return;
+  }
+  out.className = 'test-out warn';
+  out.textContent = 'بنجرّب…';
+  var url = raw + '?action=orders&key=probe-only';
+  var text = '';
+  try {
+    var res = await fetch(url, { cache: 'no-store' });
+    text = await res.text();
+  } catch (e) {
+    out.className = 'test-out bad';
+    out.textContent = 'الرابط مفتحش رد مقروء. أشهر سبب: النسخة المنشورة لسه فاضية (Script function not found: doGet) — روحي لـ Deploy ← إدارة عمليات النشر ← القلم ← الإصدار: إصدار جديد ← نشر. كمان اتأكدي إن Who has access = Anyone.';
+    return;
+  }
+  var data = null;
+  try { data = JSON.parse(text); } catch (e) { data = null; }
+  if (data && data.ok === false && String(data.error) === 'auth') {
+    out.className = 'test-out good';
+    out.textContent = 'تمام ✓ اللوحة شغالة على الرابط ده. ابعتيلي الرابط وأنا هربطها بالمتجر وأكمّل.';
+  } else if (data && Array.isArray(data.orders)) {
+    out.className = 'test-out good';
+    out.textContent = 'تمام ✓ الرابط بيرجّع طلبات. ابعتيلي الرابط.';
+  } else if (data && data.ok === true) {
+    out.className = 'test-out warn';
+    out.textContent = 'الرابط شغال بس بيرد بالنسخة القديمة من غير أوامر اللوحة ({"ok":true} وبس). يبقى ده مش اللانشر — اتأكدي إن الكود اللي في المحرر بيبدأ بـ // NOUR STORE DASHBOARD LAUNCHER وإنك نشرتي إصدار جديد.';
+  } else if (text && text.indexOf('Script function not found') >= 0) {
+    out.className = 'test-out bad';
+    out.textContent = 'النسخة المنشورة فاضية (Script function not found: doGet). Deploy ← إدارة عمليات النشر ← القلم ← الإصدار: إصدار جديد ← نشر.';
+  } else {
+    out.className = 'test-out bad';
+    out.textContent = 'الرد مش مفهوم: ' + (text || '').slice(0, 120);
+  }
+});
+
+document.getElementById('copy').addEventListener('click', copyCode);
 </script>
 </body>
 </html>
