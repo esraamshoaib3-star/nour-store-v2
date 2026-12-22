@@ -145,7 +145,7 @@ function renderFooter() {
     </div>
     <div class="foot-bottom">
       <div>© ${new Date().getFullYear()} ${esc(storeName())}. كل الحقوق محفوظة.</div>
-      <div class="small">الطلب بيتم عن طريق واتساب، ومفيش أي دفع أونلاين على الموقع.</div>
+      <div class="small">الطلب بيتم عن طريق واتساب، ومفيش أي دفع أونلاين على الموقع. · <a href="admin/" style="text-decoration:underline;opacity:.85">لوحة التحكم</a></div>
     </div>
   </div>`;
 }

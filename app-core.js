@@ -3,7 +3,7 @@
    ملف البيانات والمنطق: الشيت، السلة، المفضلة، الطلبات
    ============================================================ */
 
-const BUILD = "1797958997";
+const BUILD = "1797959216";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const SHEET_TIMEOUT_MS = 8000;
 
@@ -129,7 +129,7 @@ function buildFromRows(rows) {
     type: idx("النوع"), key: idx("المفتاح"), val: idx("القيمة"),
     name: idx("الاسم"), cat: idx("القسم"), price: idx("السعر"), was: idx("قبل الخصم"),
     badge: idx("الشارة"), sizes: idx("المقاسات"), colors: idx("الألوان"),
-    desc: idx("الوصف"), img: idx("الصورة")
+    desc: idx("الوصف"), img: idx("الصورة"), visible: idx("ظاهر")
   };
   const cell = (r, i) => (i >= 0 && r[i] != null ? String(r[i]).trim() : "");
   const settings = {};
@@ -143,6 +143,9 @@ function buildFromRows(rows) {
     }
     const name = cell(r, I.name);
     if (!name) return;
+    // عمود «ظاهر» في الشيت: «لا» = مخفي من المتجر. فاضي = ظاهر.
+    const visFlag = cell(r, I.visible);
+    if (visFlag === "لا") return;
     const price = num(cell(r, I.price));
     const was = num(cell(r, I.was));
     const sizes = cell(r, I.sizes).split(",").map(s => s.trim()).filter(Boolean);
