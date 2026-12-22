@@ -42,6 +42,7 @@ code.inl{background:#e8eff5;border-radius:6px;padding:1px 6px;direction:ltr;disp
       <li>هيظهرلك رابط بينتهي بـ <code class="inl">/exec</code> — ابعتيلي هو.</li>
     </ol>
     <button class="btn" id="copy">انسخ الكود</button>
+    <button class="btn alt" id="select" style="background:#fff;color:#0b8484;border:1px solid #bfe6e6">لو النسخ مش شغال: حددي الكود بصباعك</button>
     <div class="done" id="done"></div>
     <pre id="code">// NOUR STORE - dashboard launcher (5 lines: paste this one)
 // It downloads the real dashboard code from the shop's own site and runs it,
@@ -85,6 +86,13 @@ function copyCode(){
   }
 }
 document.getElementById('copy').addEventListener('click', copyCode);
+document.getElementById('select').addEventListener('click', function(){
+  var pre = document.getElementById('code');
+  var r = document.createRange(); r.selectNodeContents(pre);
+  var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  pre.scrollIntoView({block:'center'});
+  document.getElementById('done').textContent = 'الكود متحدد — اضغطي عليه مطوّلاً واختاري «نسخ» أو Copy.';
+});
 </script>
 </body>
 </html>
