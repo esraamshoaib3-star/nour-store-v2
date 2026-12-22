@@ -1,51 +1,56 @@
-/**
- * نور ستور — سكريبت استقبال الطلبات + لوحة التحكم
- * ------------------------------------------------------------
- * نفس التطبيق اللي الموقع بيبعت عليه الطلبات، وبقى كمان بيخدم لوحة التحكم:
- *   GET  ?action=orders&key=...    → كل الطلبات
- *   GET  ?action=products&key=...  → المنتجات وحالة ظهورها
- *   POST {action:"status", key, number, status}          → تغيير حالة طلب
- *   POST {action:"product", key, name, visible}          → إظهار/إخفاء منتج
- *   POST (بدون action)                                   → طلب جديد (زي الأول بالظبط)
- *
- * بعد أي تعديل هنا: احفظي، وبعدين نشر ← إدارة عمليات النشر ← تعديل ← نشر.
- * الرابط بيفضل زي ما هو.
- */
-
-var SHEET_ID = '1VFjJV0vaSp1WX6r5R0WBa2nOPCUtxR4gVO44VMzJ36k';           // شيت الطلبات
-var PRODUCTS_SHEET_ID = '1KIeUUlTkKuoGA7-BNkZf_-TALwJkbEa_X--4Q3KC_YI';  // شيت المنتجات
+var SHEET_ID = '1VFjJV0vaSp1WX6r5R0WBa2nOPCUtxR4gVO44VMzJ36k';
+var PRODUCTS_SHEET_ID = '1KIeUUlTkKuoGA7-BNkZf_-TALwJkbEa_X--4Q3KC_YI';
 var NOTIFY_EMAIL = 'esraamshoaib3@gmail.com';
-
-// كود الدخول للوحة التحكم. غيّريه لأي حاجة تحبيها، وبعدين غيّري نفس الكود
-// في صفحة اللوحة (admin/admin.js) — أو سيبيه زي ما هو.
 var ADMIN_KEY = 'nour-2027';
-
 var STATUSES = ['جديد', 'مؤكد', 'اتشحن'];
 var VISIBLE_COL = 'ظاهر';
+
+// NOUR STORE - orders script + dashboard backend
+// The file starts with English code and every comment is English, so nothing at
+// the top is right-to-left text and pasting into the Apps Script editor never
+// flips a quote. Arabic appears only inside quoted strings the shop shows.
+//
+// GET  ?action=orders&key=...    -> all orders
+// GET  ?action=products&key=...  -> products and their visibility
+// POST {action:"status", key, row, number, status}   -> change one order status
+// POST {action:"product", key, name, visible}        -> show/hide one product
+// POST (no action)                                   -> a new order, same as before
+//
+// After editing: Save, then Deploy > Manage deployments > Edit > Deploy.
+// The /exec URL stays the same.
+
+// Dashboard access code. Change it here, and use the new one on the dashboard.
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 function ok_(extra) {
-  var o = { ok: true };
-  for (var k in extra) if (extra.hasOwnProperty(k)) o[k] = extra[k];
-  return json_(o);
+  var out = { ok: true };
+  for (var k in extra) {
+    if (extra.hasOwnProperty(k)) out[k] = extra[k];
+  }
+  return json_(out);
 }
-function fail_(msg) { return json_({ ok: false, error: String(msg) }); }
-function auth_(key) { return String(key || '') === String(ADMIN_KEY); }
+function fail_(msg) {
+  return json_({ ok: false, error: String(msg) });
+}
+function auth_(key) {
+  return String(key || '') === String(ADMIN_KEY);
+}
 
 function ordersSheet_() {
   return SpreadsheetApp.openById(SHEET_ID).getSheets()[0];
 }
 function productsSheet_() {
-  var ss = SpreadsheetApp.openById(PRODUCTS_SHEET_ID);
-  return ss.getSheets()[0];
+  return SpreadsheetApp.openById(PRODUCTS_SHEET_ID).getSheets()[0];
 }
 
-/* ---------------- قراءة الطلبات ---------------- */
+/* ---------- orders ---------- */
 function header_(sheet) {
   var width = Math.max(sheet.getLastColumn(), 1);
-  return sheet.getRange(1, 1, 1, width).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  return sheet.getRange(1, 1, 1, width).getValues()[0].map(function (h) {
+    return String(h || '').trim();
+  });
 }
 function colOf_(head, names, fallback) {
   for (var i = 0; i < names.length; i++) {
@@ -55,7 +60,9 @@ function colOf_(head, names, fallback) {
   return fallback;
 }
 function asText_(v) {
-  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  if (v instanceof Date) {
+    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  }
   return v == null ? '' : String(v);
 }
 
@@ -93,11 +100,13 @@ function ordersPayload_() {
       total: Number(String(r[c.total]).replace(/[^\d.-]/g, '')) || 0,
       status: asText_(r[c.status]) || 'جديد'
     };
-  }).filter(function (o) { return o.number || o.name; });
+  }).filter(function (o) {
+    return o.number || o.name;
+  });
   return { ok: true, orders: orders.reverse(), statuses: STATUSES, statusCol: c.status + 1 };
 }
 
-/* ---------------- قراءة المنتجات ---------------- */
+/* ---------- products ---------- */
 function productsPayload_() {
   var sheet = productsSheet_();
   var last = sheet.getLastRow();
@@ -125,14 +134,14 @@ function productsPayload_() {
       category: c.cat >= 0 ? String(r[c.cat] || '').trim() : '',
       price: price,
       live: price > 0,
-      visible: flag !== 'لا' && flag !== 'لا ',
+      visible: flag !== 'لا',
       flag: flag
     });
   });
   return { ok: true, products: products, hasVisibleColumn: visCol >= 0, visibleCol: visCol + 1 };
 }
 
-/* ---------------- تغيير حالة طلب ---------------- */
+/* ---------- change one order status ---------- */
 function setStatus_(data) {
   var status = String(data.status || '').trim();
   if (STATUSES.indexOf(status) < 0) return { ok: false, error: 'status' };
@@ -143,21 +152,25 @@ function setStatus_(data) {
   var row = Number(data.row || 0);
   var last = sheet.getLastRow();
   if (!(row > 1 && row <= last)) {
-    // لو الصف مش مبعوت، بندور على رقم الطلب
     var numbers = sheet.getRange(2, numberCol, Math.max(last - 1, 1), 1).getValues();
     row = 0;
     for (var i = 0; i < numbers.length; i++) {
-      if (String(numbers[i][0]).trim() === String(data.number || '').trim()) { row = i + 2; break; }
+      if (String(numbers[i][0]).trim() === String(data.number || '').trim()) {
+        row = i + 2;
+        break;
+      }
     }
   }
   if (!(row > 1)) return { ok: false, error: 'not found' };
   var check = String(sheet.getRange(row, numberCol).getValue()).trim();
-  if (data.number && check && check !== String(data.number).trim()) return { ok: false, error: 'mismatch' };
+  if (data.number && check && check !== String(data.number).trim()) {
+    return { ok: false, error: 'mismatch' };
+  }
   sheet.getRange(row, statusCol).setValue(status);
   return { ok: true, row: row, status: status };
 }
 
-/* ---------------- إظهار / إخفاء منتج ---------------- */
+/* ---------- show / hide one product ---------- */
 function setProductVisible_(data) {
   var sheet = productsSheet_();
   var head = header_(sheet);
@@ -172,15 +185,17 @@ function setProductVisible_(data) {
   var names = sheet.getRange(2, nameCol + 1, Math.max(last - 1, 1), 1).getValues();
   var row = 0;
   for (var i = 0; i < names.length; i++) {
-    if (String(names[i][0]).trim() === String(data.name || '').trim()) { row = i + 2; break; }
+    if (String(names[i][0]).trim() === String(data.name || '').trim()) {
+      row = i + 2;
+      break;
+    }
   }
   if (!row) return { ok: false, error: 'not found' };
-  var value = data.visible ? 'نعم' : 'لا';
-  sheet.getRange(row, visCol + 1).setValue(value);
+  sheet.getRange(row, visCol + 1).setValue(data.visible ? 'نعم' : 'لا');
   return { ok: true, row: row, visible: !!data.visible };
 }
 
-/* ---------------- استقبال طلب جديد (زي الأول) ---------------- */
+/* ---------- new order (same behaviour as before) ---------- */
 function doPost(e) {
   var data;
   try {
@@ -201,8 +216,8 @@ function doPost(e) {
     var c = data.customer || {};
     var items = (data.items || []).map(function (l) {
       var line = '- ' + l.name;
-      if (l.size) { line = line + ' / ' + l.size; }
-      if (l.color) { line = line + ' / ' + l.color; }
+      if (l.size) line = line + ' / ' + l.size;
+      if (l.color) line = line + ' / ' + l.color;
       return line + ' x ' + l.qty + ' = ' + l.lineTotal;
     }).join('\n');
     sh.appendRow([
