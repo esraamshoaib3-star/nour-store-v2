@@ -15,233 +15,56 @@ p{margin:8px 0}
 .card{background:#fff;border:1px solid #e3e8ee;border-radius:16px;padding:16px;margin-top:14px}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;background:#0ea5a5;color:#fff;margin:12px 0 6px}
 .btn:active{background:#0b8484}
-.btn.alt{background:#fff;color:#0b8484;border:1px solid #bfe6e6}
 pre{background:#0f1720;color:#e8eef5;border-radius:12px;padding:14px;overflow:auto;font-size:12px;line-height:1.6;direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:320px;white-space:pre;tab-size:2}
 ol{padding-inline-start:20px}
-li{margin:8px 0}
+li{margin:9px 0}
 .done{min-height:22px;color:#0b8484;font-weight:700;font-size:13px;margin-top:6px}
 .note{background:#fff4d6;border:1px solid #f0dfae;color:#7a4f00;border-radius:12px;padding:11px 14px;font-size:13px;margin-top:14px}
+.ok{background:#e7f6ec;border:1px solid #c5e6d0;color:#166534;border-radius:12px;padding:11px 14px;font-size:13px;margin-top:14px}
 code.inl{background:#e8eff5;border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block;font-size:12.5px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>تشغيل لوحة التحكم</h1>
-  <p class="lead">الكود ده قصير ومستقل: بيخدم لوحة التحكم بس. المتجر بيفضل بيبعت الطلبات للسكريبت القديم زي ما هو، فمفيش أي خطر على الطلبات.</p>
+  <h1>تشغيل لوحة التحكم — 14 سطر بس</h1>
+  <p class="lead">الكود ده صغير جدًا عشان اللصق ما يتلخبطش. هو مش فيه أي بيانات: بينزّل كود اللوحة الحقيقي من موقع المتجر نفسه ويشغّله، فمش هتحتاجي تلصقي حاجة تاني بعد كده أبدًا. المتجر بيفضل بيبعت الطلبات للسكريبت القديم زي ما هو.</p>
 
   <div class="card">
     <ol>
-      <li>افتحي <code class="inl">script.new</code> من متصفح Chrome (مش من تطبيق Sheets) — ده بيعمل مشروع جديد.</li>
-      <li>امسحي أي كود موجود في المحرر (تحديد الكل ← حذف).</li>
-      <li>اضغطي «انسخ الكود» تحت، وبعدين لصق في المحرر.</li>
-      <li>احفظي (أيقونة الحفظ 💾).</li>
-      <li>زرار <b>Deploy</b> ← <b>New deployment</b> ← نوعه <b>Web app</b>.</li>
-      <li>«Execute as» = <b>Me</b>، و«Who has access» = <b>Anyone</b>.</li>
+      <li>افتحي <code class="inl">script.new</code> من Chrome — مشروع جديد.</li>
+      <li>في المحرر: تحديد الكل ← حذف، عشان يبقى فاضي.</li>
+      <li>اضغطي «انسخ الكود» تحت، وبعدين لصق.</li>
+      <li>اتأكدي إن أول سطر بقى <code class="inl">// NOUR STORE - dashboard launcher</code>.</li>
+      <li>احفظي (💾).</li>
+      <li>Deploy ← New deployment ← نوعه Web app.</li>
+      <li>Execute as = Me، Who has access = Anyone.</li>
       <li>Deploy ← Authorize access ← Advanced ← Go to … (unsafe) ← Allow.</li>
       <li>هيظهرلك رابط بينتهي بـ <code class="inl">/exec</code> — ابعتيلي هو.</li>
     </ol>
     <button class="btn" id="copy">انسخ الكود</button>
     <div class="done" id="done"></div>
-    <pre id="code">// NOUR STORE - dashboard backend (small on purpose: paste it in a fresh project)
-// It only serves the dashboard. The shop keeps posting orders to its own script,
-// so nothing here can affect order intake.
-//
-// GET  ?action=orders&amp;key=...    -&gt; all orders
-// GET  ?action=products&amp;key=...  -&gt; products and visibility
-// POST {action:"status", key, row, number, status}  -&gt; change one order status
-// POST {action:"product", key, name, visible}       -&gt; show/hide one product
-//
-// Deploy: Deploy &gt; New deployment &gt; Web app &gt; Execute as: me &gt; Who has access: Anyone
-// Then send the /exec URL.
-
-var ORDERS_SHEET_ID = '1VFjJV0vaSp1WX6r5R0WBa2nOPCUtxR4gVO44VMzJ36k';
-var PRODUCTS_SHEET_ID = '1KIeUUlTkKuoGA7-BNkZf_-TALwJkbEa_X--4Q3KC_YI';
-var ADMIN_KEY = 'nour-2027';
-var STATUSES = ['جديد', 'مؤكد', 'اتشحن'];
-var VISIBLE_COL = 'ظاهر';
-
-function out_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
-}
-function auth_(k) {
-  return String(k || '') === String(ADMIN_KEY);
-}
-function sheet_(id) {
-  return SpreadsheetApp.openById(id).getSheets()[0];
-}
-function head_(sh) {
-  var w = Math.max(sh.getLastColumn(), 1);
-  return sh.getRange(1, 1, 1, w).getValues()[0].map(function (h) {
-    return String(h || '').trim();
-  });
-}
-function col_(head, names, fallback) {
-  for (var i = 0; i &lt; names.length; i++) {
-    var at = head.indexOf(names[i]);
-    if (at &gt;= 0) return at;
+    <pre id="code">// NOUR STORE - dashboard launcher (5 lines: paste this one)
+// It downloads the real dashboard code from the shop's own site and runs it,
+// so this file never needs editing again. The shop's order script is untouched.
+var CODE_URL = 'https://esraamshoaib3-star.github.io/nour-store-v2/apps-script/Dashboard.gs';
+function doGet(e) { return boot_(e); }
+function doPost(e) { return boot_(e); }
+function boot_(e) {
+  var src = UrlFetchApp.fetch(CODE_URL + '?t=' + Date.now(), { muteHttpExceptions: true }).getContentText();
+  if (!src || src.indexOf('function doGet') &lt; 0) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'code fetch failed' })).setMimeType(ContentService.MimeType.JSON);
   }
-  return fallback;
-}
-function text_(v) {
-  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
-  return v == null ? '' : String(v);
-}
-
-function orders_() {
-  var sh = sheet_(ORDERS_SHEET_ID);
-  var last = sh.getLastRow();
-  if (last &lt; 2) return { ok: true, orders: [], statuses: STATUSES };
-  var head = head_(sh);
-  var c = {
-    number: col_(head, ['رقم الطلب', 'الطلب'], 0),
-    at: col_(head, ['التاريخ'], 1),
-    name: col_(head, ['الاسم', 'اسم العميل'], 2),
-    phone: col_(head, ['الموبايل', 'الموبيل', 'الهاتف'], 3),
-    city: col_(head, ['المحافظة'], 4),
-    address: col_(head, ['العنوان'], 5),
-    payment: col_(head, ['الدفع'], 6),
-    notes: col_(head, ['ملاحظات'], 7),
-    items: col_(head, ['القطع'], 8),
-    total: col_(head, ['الإجمالي'], 9),
-    status: col_(head, ['الحالة'], head.length - 1)
-  };
-  var rows = sh.getRange(2, 1, last - 1, Math.max(head.length, 1)).getValues();
-  var list = rows.map(function (r, i) {
-    return {
-      row: i + 2,
-      number: text_(r[c.number]),
-      at: text_(r[c.at]),
-      name: text_(r[c.name]),
-      phone: text_(r[c.phone]),
-      city: text_(r[c.city]),
-      address: text_(r[c.address]),
-      payment: text_(r[c.payment]),
-      notes: text_(r[c.notes]),
-      items: text_(r[c.items]),
-      total: Number(String(r[c.total]).replace(/[^\d.-]/g, '')) || 0,
-      status: text_(r[c.status]) || 'جديد'
-    };
-  }).filter(function (o) {
-    return o.number || o.name;
-  });
-  return { ok: true, orders: list.reverse(), statuses: STATUSES };
-}
-
-function products_() {
-  var sh = sheet_(PRODUCTS_SHEET_ID);
-  var last = sh.getLastRow();
-  var head = head_(sh);
-  var vis = head.indexOf(VISIBLE_COL);
-  var iName = head.indexOf('الاسم');
-  var iType = head.indexOf('النوع');
-  var iCat = head.indexOf('القسم');
-  var iPrice = head.indexOf('السعر');
-  var w = Math.max(sh.getLastColumn(), 1);
-  var rows = last &gt; 1 ? sh.getRange(2, 1, last - 1, w).getValues() : [];
-  var list = [];
-  rows.forEach(function (r, i) {
-    if (iType &gt;= 0 &amp;&amp; String(r[iType] || '').trim() === 'إعداد') return;
-    var name = iName &gt;= 0 ? String(r[iName] || '').trim() : '';
-    if (!name) return;
-    var price = iPrice &gt;= 0 ? Number(String(r[iPrice]).replace(/[^\d.-]/g, '')) || 0 : 0;
-    var flag = vis &gt;= 0 ? String(r[vis] || '').trim() : '';
-    list.push({
-      row: i + 2,
-      name: name,
-      category: iCat &gt;= 0 ? String(r[iCat] || '').trim() : '',
-      price: price,
-      live: price &gt; 0,
-      visible: flag !== 'لا'
-    });
-  });
-  return { ok: true, products: list, hasVisibleColumn: vis &gt;= 0 };
-}
-
-function setStatus_(d) {
-  var status = String(d.status || '').trim();
-  if (STATUSES.indexOf(status) &lt; 0) return { ok: false, error: 'status' };
-  var sh = sheet_(ORDERS_SHEET_ID);
-  var head = head_(sh);
-  var statusCol = col_(head, ['الحالة'], head.length - 1) + 1;
-  var numberCol = col_(head, ['رقم الطلب', 'الطلب'], 0) + 1;
-  var row = Number(d.row || 0);
-  var last = sh.getLastRow();
-  if (!(row &gt; 1 &amp;&amp; row &lt;= last)) {
-    var nums = sh.getRange(2, numberCol, Math.max(last - 1, 1), 1).getValues();
-    row = 0;
-    for (var i = 0; i &lt; nums.length; i++) {
-      if (String(nums[i][0]).trim() === String(d.number || '').trim()) {
-        row = i + 2;
-        break;
-      }
-    }
-  }
-  if (!(row &gt; 1)) return { ok: false, error: 'not found' };
-  var check = String(sh.getRange(row, numberCol).getValue()).trim();
-  if (d.number &amp;&amp; check &amp;&amp; check !== String(d.number).trim()) return { ok: false, error: 'mismatch' };
-  sh.getRange(row, statusCol).setValue(status);
-  return { ok: true, row: row, status: status };
-}
-
-function setProduct_(d) {
-  var sh = sheet_(PRODUCTS_SHEET_ID);
-  var head = head_(sh);
-  var nameCol = head.indexOf('الاسم');
-  if (nameCol &lt; 0) return { ok: false, error: 'no name column' };
-  var vis = head.indexOf(VISIBLE_COL);
-  if (vis &lt; 0) {
-    vis = head.length;
-    sh.getRange(1, vis + 1).setValue(VISIBLE_COL);
-  }
-  var last = sh.getLastRow();
-  var names = sh.getRange(2, nameCol + 1, Math.max(last - 1, 1), 1).getValues();
-  var row = 0;
-  for (var i = 0; i &lt; names.length; i++) {
-    if (String(names[i][0]).trim() === String(d.name || '').trim()) {
-      row = i + 2;
-      break;
-    }
-  }
-  if (!row) return { ok: false, error: 'not found' };
-  sh.getRange(row, vis + 1).setValue(d.visible ? 'نعم' : 'لا');
-  return { ok: true, row: row, visible: !!d.visible };
-}
-
-function doGet(e) {
-  var p = (e &amp;&amp; e.parameter) || {};
-  var action = p.action || '';
-  if (!action) return out_({ ok: true });
-  if (!auth_(p.key)) return out_({ ok: false, error: 'auth' });
-  try {
-    if (action === 'orders') return out_(orders_());
-    if (action === 'products') return out_(products_());
-    return out_({ ok: false, error: 'unknown action' });
-  } catch (err) {
-    return out_({ ok: false, error: String(err) });
-  }
-}
-
-function doPost(e) {
-  var d;
-  try {
-    d = JSON.parse(e.postData.contents);
-  } catch (err) {
-    return out_({ ok: false, error: 'bad json' });
-  }
-  if (!auth_(d.key)) return out_({ ok: false, error: 'auth' });
-  try {
-    if (d.action === 'status') return out_(setStatus_(d));
-    if (d.action === 'product') return out_(setProduct_(d));
-    return out_({ ok: false, error: 'unknown action' });
-  } catch (err) {
-    return out_({ ok: false, error: String(err) });
-  }
+  eval(src + '\n;globalThis.__nour = { get: doGet, post: doPost };');
+  return (e &amp;&amp; e.postData) ? globalThis.__nour.post(e) : globalThis.__nour.get(e);
 }
 </pre>
-    <button class="btn alt" id="copy2">انسخ الكود تاني</button>
   </div>
 
-  <div class="note">أول سطر في الكود لازم يبقى <code class="inl">// NOUR STORE - dashboard backend</code>. لو المحرر فاضي أو فيه حاجة تانية، اللصق ما اشتغلش — اعملي تحديد الكل وامسحي والصقي تاني.</div>
+  <div class="ok">تأكدي بنفسك في ثانية: افتحي الرابط اللي طلعلك في تاب في المتصفح.
+    <br>لو ظهر <code class="inl">{"ok":true}</code> يبقى شغال — ابعتيلي الرابط وأنا هكمّل.
+    <br>لو ظهر «Script function not found: doGet» يبقى النسخة المنشورة لسه فاضية: Deploy ← إدارة عمليات النشر ← القلم ← الإصدار: «إصدار جديد» ← نشر.</div>
+
+  <div class="note">مش محتاجة تلمسي سكريبت الطلبات القديم خالص. لو حصل أي حاجة هنا، الطلبات بتفضل بتوصل زي ما هي.</div>
 </div>
 <script>
 var CODE = document.getElementById('code').textContent;
@@ -262,7 +85,6 @@ function copyCode(){
   }
 }
 document.getElementById('copy').addEventListener('click', copyCode);
-document.getElementById('copy2').addEventListener('click', copyCode);
 </script>
 </body>
 </html>
