@@ -39,6 +39,7 @@ ul{margin:0; padding:0; list-style:none}
 .btn-ghost{background:transparent;color:var(--ink2)}
 .btn-ghost:hover{color:var(--ink);background:var(--soft)}
 .btn-block{width:100%}
+.btn svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .btn-sm{padding:8px 14px;font-size:13px}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;color:var(--ink);position:relative}
