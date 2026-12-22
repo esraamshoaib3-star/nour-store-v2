@@ -56,7 +56,8 @@ const state = {
   error: "",
   sheetOk: false,
   notices: [],
-  lastRoute: ""
+  lastRoute: "",
+  sendingNumber: ""
 };
 
 /* ---------------- أدوات صغيرة ---------------- */
@@ -418,6 +419,18 @@ function findOrder(no) {
   const k = String(no || "").trim().toUpperCase();
   return state.orders.find(o => String(o.number).toUpperCase() === k) || null;
 }
+// بنسجل حالة وصول الطلب للمتجر: verified = السكريبت ردّ إنه اتسجل،
+// unverified = حاولنا ومش متأكدين، manual = مفيش سكريبت (واتساب بس).
+// «مفيش رسالة نجاح إلا لما نتأكد» — الطلب مبيختفيش من غير أثر أبدًا.
+function setOrderDelivery(no, delivery) {
+  const o = findOrder(no);
+  if (!o) return null;
+  o.delivery = delivery;
+  o.sent = delivery === "verified";
+  o.sendFailed = delivery === "unverified";
+  safeSet(LS.orders, state.orders);
+  return o;
+}
 
 function buildOrderMessage(order) {
   const t = order.totals;
@@ -453,10 +466,14 @@ function instagramLink() {
 }
 
 /* ---------------- إرسال الطلب ---------------- */
-async function postOrder(order) {
-  const url = CONFIG.orderEndpoint;
-  if (!url) return { ok: false, skipped: true };
-  const payload = {
+// الطلب بيتبعت للسكريبت وبنسيب وضع cors عشان نقرا الرد.
+// رد {ok:true} هو الطريقة الوحيدة اللي بنقول بيها «الطلب وصل».
+// أي حاجة تانية (فشل شبكة، تايم أوت، رد مش مقروء، ok:false) = مش متأكدين،
+// والعميلة بتتحوّل على واتساب — مش بنقولها إنه اتبعت وهو ما اتبعتش.
+const ORDER_POST_TIMEOUT_MS = 20000;
+
+function orderPayload(order) {
+  return {
     number: order.number,
     at: new Date(order.at).toISOString(),
     customer: order.customer,
@@ -465,17 +482,41 @@ async function postOrder(order) {
     total: order.totals.total,
     message: order.message
   };
+}
+
+async function postOrder(order) {
+  const url = CONFIG.orderEndpoint;
+  if (!url) return { ok: false, noEndpoint: true };
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ORDER_POST_TIMEOUT_MS) : null;
   try {
-    await fetch(url, {
+    const res = await fetch(url, {
       method: "POST",
-      mode: "no-cors",
+      mode: "cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(orderPayload(order)),
+      signal: ctrl ? ctrl.signal : undefined
     });
-    return { ok: true, opaque: true };
+    const text = await res.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) { data = null; }
+    if (data && data.ok === true) return { ok: true, verified: true };
+    return { ok: false, error: (data && data.error) || ("HTTP " + res.status) };
   } catch (e) {
-    return { ok: false, error: String(e) };
+    return { ok: false, error: String((e && e.message) || e) };
+  } finally {
+    if (timer) clearTimeout(timer);
   }
+}
+
+// بتبعت الطلب وتحدّث حالته. بترجّع {ok:true} بس لو السكريبت أكّد.
+async function submitOrder(order) {
+  state.sendingNumber = order.number;
+  setOrderDelivery(order.number, "sending");
+  const res = await postOrder(order);
+  state.sendingNumber = "";
+  setOrderDelivery(order.number, res.ok ? "verified" : "unverified");
+  return res;
 }
 
 /* ---------------- توست ---------------- */

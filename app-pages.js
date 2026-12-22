@@ -16,6 +16,49 @@ function currentQuery() {
   const r = route();
   return r.page === "shop" ? (r.params.get("q") || "") : "";
 }
+
+/* ---------------- عنوان ووصف كل صفحة ---------------- */
+// الموقع كله صفحة واحدة بالـ hash، فالعنوان والوصف بيتغيروا مع كل صفحة
+// (المتصفح والتابز والروابط المشتركة)، والكانونيكال بيفضل أصل الموقع.
+const SITE_URL = "https://esraamshoaib3-star.github.io/nour-store-v2/";
+const SITE_DESC = "أزياء عصرية بلمسة بسيطة: قطع مختارة، أسعار واضحة، وشحن لكل محافظات مصر. اختاري القطعة وابعتي طلبك على واتساب.";
+
+function metaFor(r) {
+  const name = storeName();
+  const p = r.page;
+  if (p === "shop") return { t: "المتجر — كل القطع | " + name, d: "اتفرجي على كل قطع " + name + " المتاحة: صور، مقاسات، وأسعار واضحة. الشحن لكل محافظات مصر." };
+  if (p === "product") {
+    const item = productById(r.seg[1]);
+    if (item) return { t: item.name + " — " + money(item.price) + " | " + name, d: (item.desc ? item.desc + " " : "") + item.name + " من " + name + " بسعر " + money(item.price) + ". اطلبيها وابعتي طلبك على واتساب." };
+    return { t: "القطعة مش موجودة | " + name, d: SITE_DESC };
+  }
+  if (p === "cart") return { t: "السلة | " + name, d: "راجعي القطع اللي في سلتك قبل إتمام الطلب." };
+  if (p === "checkout") return { t: "إتمام الطلب | " + name, d: "اكتبي بياناتك وابعتي طلبك، وهنأكده معاك على واتساب." };
+  if (p === "order") { const o = findOrder(r.seg[1]); return { t: (o ? "طلب رقم " + o.number : "طلبك") + " | " + name, d: "تفاصيل طلبك وحالته، وزرار تكملة الطلب على واتساب." }; }
+  if (p === "orders") return { t: "طلباتي | " + name, d: "كل الطلبات اللي بعتّيها من الجهاز ده." };
+  if (p === "account") return { t: "حسابي | " + name, d: "بياناتك محفوظة على جهازك عشان طلبك يبقى أسرع." };
+  if (p === "wishlist") return { t: "المفضلة | " + name, d: "القطع اللي حفظتيها في المفضلة." };
+  if (p === "track") return { t: "تتبع طلبي | " + name, d: "اكتبي رقم الطلب وشوفي حالته." };
+  if (p === "newsletter") return { t: "النشرة البريدية | " + name, d: "أول ما ينزل جديد أو عرض، بنقولك." };
+  if (p === "home") return { t: name + " — أزياء عصرية بلمسة بسيطة", d: SITE_DESC };
+  return { t: "الصفحة مش موجودة | " + name, d: SITE_DESC };
+}
+
+function applyPageMeta(r) {
+  const m = metaFor(r || route());
+  document.title = m.t;
+  const set = (sel, val) => {
+    const el = document.head.querySelector(sel);
+    if (el && val) el.setAttribute("content", val);
+  };
+  set('meta[name="description"]', m.d);
+  set('meta[property="og:title"]', m.t);
+  set('meta[property="og:description"]', m.d);
+  set('meta[name="twitter:title"]', m.t);
+  set('meta[name="twitter:description"]', m.d);
+  const can = document.head.querySelector('link[rel="canonical"]');
+  if (can) can.setAttribute("href", SITE_URL);
+}
 function go(hash) {
   if (location.hash === hash) render();
   else location.hash = hash;
@@ -26,7 +69,10 @@ function render() {
   if (!host) return;
   const r = route();
   let html = "";
-  if (state.loading && !state.products.length) {
+  // صفحات الطلبات بتظهر على طول حتى لو الشيت لسه بيحمّل:
+  // لو طلب ما وصلش المتجر، العميلة محتاجة زرار الواتساب فورًا مش سكيليتون.
+  const needsProducts = r.page === "home" || r.page === "shop" || r.page === "product" || r.page === "cart" || r.page === "checkout" || r.page === "wishlist";
+  if (state.loading && !state.products.length && needsProducts) {
     html = `<div class="wrap"><div class="page-head"><h1>${esc(storeName())}</h1><p>بنجهز المتجر…</p></div>${skeletonGrid(8)}<div style="height:40px"></div></div>`;
   } else {
     switch (r.page) {
@@ -46,6 +92,7 @@ function render() {
   }
   if (state.error) html = `<div class="wrap" style="padding-top:14px"><div class="notice warn">${esc(state.error)} <button class="btn btn-sm btn-outline" style="margin-inline-start:8px" data-act="retry-sheet">جرّبي تاني</button></div></div>` + html;
   host.innerHTML = html;
+  applyPageMeta(r);
   renderHeader(); renderMobnav();
   window.scrollTo(0, 0);
   const sortSel = $("#sort-select");
@@ -160,8 +207,8 @@ function pageCheckout() {
             <div class="small muted" style="margin-top:8px">مفيش أي دفع أونلاين على الموقع. لو اخترتي فودافون كاش أو إنستا باي، بنبعتلك الرقم في رسالة بعد تأكيد الطلب.</div>
           </div>
 
-          <button class="btn btn-primary btn-block" type="submit" style="margin-top:20px;padding:14px">تأكيد الطلب وإرساله على واتساب</button>
-          <div class="small muted" style="margin-top:8px;text-align:center">هيتفتح واتساب برسالة فيها كل تفاصيل الطلب، وتبعتيه للمتجر.</div>
+          <button class="btn btn-primary btn-block" type="submit" style="margin-top:20px;padding:14px">تأكيد الطلب</button>
+          <div class="small muted" style="margin-top:8px;text-align:center">بنبعت الطلب للمتجر على طول. لو حصلت مشكلة في الإرسال، هتلاقي على صفحة الطلب زرار واتساب فيه كل التفاصيل جاهزة للبعت.</div>
         </form>
       </div>
       <aside class="summary">
@@ -178,11 +225,41 @@ function pageCheckout() {
 }
 
 /* ---------------- صفحة الطلب ---------------- */
+// mode:
+//   verified   = السكريبت رد {ok:true} → «وصل المتجر»
+//   sending    = الطلب في السكة دلوقتي
+//   unverified = حاولنا ومش متأكدين → واتساب
+//   manual     = مفيش سكريبت متوصل → واتساب
+function orderMode(order) {
+  if (order.delivery === "verified" || (order.delivery == null && order.sent === true)) return "verified";
+  if (!CONFIG.orderEndpoint || order.delivery === "manual") return "manual";
+  if (order.delivery === "sending" && state.sendingNumber === order.number) return "sending";
+  return "unverified";
+}
+
 function pageOrder(number) {
   const order = findOrder(number);
   if (!order) return emptyPage("الطلب مش موجود على الجهاز ده", "لو بعتّي الطلب، تقدر تلاقيه في «طلباتي» على نفس المتصفح.", "#/orders", "طلباتي");
   const msg = order.message || buildOrderMessage(order);
   const t = order.totals;
+  const mode = orderMode(order);
+  const no = `<span class="ordno">${esc(order.number)}</span>`;
+
+  const head = {
+    verified: { icon: ICON.check, cls: "", h1: "طلبك وصل المتجر", p: `رقم الطلب ${no} — هنأكده معاك على واتساب في أقرب وقت.` },
+    sending: { icon: `<span style="font-size:22px;font-weight:800;line-height:1">…</span>`, cls: "", h1: "بنسجّل طلبك", p: `ثواني وبنأكد الطلب. رقم الطلب ${no} — لو الصفحة اتقفلت هتلاقي الطلب في «طلباتي».` },
+    unverified: { icon: ICON.whatsapp, cls: " style=\"background:#fdf4e3;color:#9d4a32\"", h1: "طلبك محفوظ — لسه محتاج يتبعت", p: `الموقع مش متأكد إن الطلب وصل المتجر، فمش بنقولك إنه اتبعت. ابعتي تفاصيله على واتساب من الزرار تحت وهنأكده فورًا. رقم الطلب ${no}.` },
+    manual: { icon: ICON.whatsapp, cls: "", h1: "طلبك جاهز — ابعته على واتساب", p: `ابعتي تفاصيل الطلب على واتساب من الزرار تحت عشان يتأكد. رقم الطلب ${no}.` }
+  }[mode];
+
+  const waBtn = `<a class="btn btn-primary btn-block" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON.whatsapp} ابعتي الطلب على واتساب</a>`;
+  const resendBtn = `<button class="btn btn-outline" data-act="resend-order" data-number="${esc(order.number)}"${state.sendingNumber ? " disabled" : ""}>جرّبي الإرسال تاني</button>`;
+  const askBtn = `<a class="btn btn-outline" href="${waLink("مرحبًا، عندي سؤال عن طلب رقم " + order.number)}" target="_blank" rel="noopener">${ICON.whatsapp} اسألي عن الطلب على واتساب</a>`;
+  const copyBtn = `<button class="btn btn-outline" data-act="copy" data-copy="${esc(msg)}">${ICON.copy} انسخي تفاصيل الطلب</button>`;
+  const actions = mode === "verified" ? askBtn + copyBtn
+    : mode === "sending" ? copyBtn
+    : `<div style="width:100%">${waBtn}</div>` + (mode === "unverified" ? resendBtn : "") + copyBtn;
+
   const payBlock = order.paymentNumber
     ? `<div class="payblock">
         <div class="small muted">حوّلي المبلغ على ${esc(order.paymentLabel)}</div>
@@ -191,10 +268,11 @@ function pageOrder(number) {
         <div class="copy-row"><button class="btn btn-outline btn-sm" data-act="copy" data-copy="${esc(order.paymentNumber)}">${ICON.copy} انسخي الرقم</button></div>
       </div>`
     : "";
+
   return `<div class="wrap"><div class="panel">
-    <div class="okmark">${ICON.check}</div>
-    <h1>${order.sendFailed ? "طلبك محفوظ على جهازك" : "طلبك اتسجل"}</h1>
-    <p class="muted small" style="margin-top:6px">رقم الطلب <span class="ordno">${esc(order.number)}</span> — ${order.sendFailed ? "الموقع مقدرش يبعته للمتجر، فابعته على واتساب من الزرار اللي تحت." : (CONFIG.orderEndpoint ? "المتجر هيأكده معاك على واتساب." : "ابعته للمتجر على واتساب عشان يتأكد.")}</p>
+    <div class="okmark"${head.cls}>${head.icon}</div>
+    <h1>${head.h1}</h1>
+    <p class="muted small" style="margin-top:6px">${head.p}</p>
 
     <div class="order-items">
       ${order.items.map(l => `<div class="row"><span>${esc(l.name)}${[l.size, l.color].filter(Boolean).length ? " (" + [l.size, l.color].filter(Boolean).map(esc).join(" / ") + ")" : ""} × ${l.qty}</span><span>${money(l.price * l.qty)}</span></div>`).join("")}
@@ -204,9 +282,7 @@ function pageOrder(number) {
     </div>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-      ${order.sendFailed ? `<a class="btn btn-primary" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON.whatsapp} ابعتي الطلب على واتساب</a>` : ""}
-      <a class="btn ${order.sendFailed ? "btn-outline" : "btn-primary"}" href="${waLink("مرحبًا، عندي سؤال عن طلب رقم " + order.number)}" target="_blank" rel="noopener">${ICON.whatsapp} اسألي عن الطلب على واتساب</a>
-      <button class="btn btn-outline" data-act="copy" data-copy="${esc(msg)}">${ICON.copy} انسخي تفاصيل الطلب</button>
+      ${actions}
     </div>
 
     ${payBlock}
@@ -252,13 +328,20 @@ function pageAccount() {
 
 function pageOrders() {
   const orders = state.orders || [];
+  const badge = o => {
+    const m = orderMode(o);
+    if (m === "verified") return `<span class="small" style="color:var(--brand);font-weight:700">وصل المتجر ✓</span>`;
+    if (m === "sending") return `<span class="small muted">بيتبعت…</span>`;
+    return `<span class="small" style="color:var(--sale);font-weight:700">لسه محتاج يتبعت على واتساب</span>`;
+  };
   return `<div class="wrap">
     <div class="page-head"><h1>طلباتي</h1><p>${orders.length ? orders.length + " طلب" : ""}</p></div>
     ${orders.length ? orders.map(o => `
       <div class="panel" style="margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
           <div><div class="ordno" style="font-weight:800">${esc(o.number)}</div>
-          <div class="small muted">${esc(new Date(o.at).toLocaleDateString("en-GB"))} · ${o.items.reduce((s, l) => s + l.qty, 0)} قطعة · ${money(o.totals.total)}</div></div>
+          <div class="small muted">${esc(new Date(o.at).toLocaleDateString("en-GB"))} · ${o.items.reduce((s, l) => s + l.qty, 0)} قطعة · ${money(o.totals.total)}</div>
+          <div style="margin-top:4px">${badge(o)}</div></div>
           <a class="btn btn-outline btn-sm" href="#/order/${encodeURIComponent(o.number)}">تفاصيل</a>
         </div>
       </div>`).join("") : emptyState("لسه مفيش طلبات.", "ابدئي التسوق", "#/shop")}
@@ -333,6 +416,10 @@ function handleCheckout(form) {
     paymentNumber: method.number || ""
   };
   order.message = buildOrderMessage(order);
+  // مفيش «اتبعت» هنا. الحالة بتتحدد بعد ما السكريبت يرد (verified / unverified)،
+  // أو manual لو مفيش سكريبت متوصل — وساعتها الطلب بيروح على واتساب.
+  order.delivery = CONFIG.orderEndpoint ? "sending" : "manual";
+  order.sent = false;
 
   saveOrder(order);
   state.profile = Object.assign({}, state.profile, data);
@@ -341,19 +428,43 @@ function handleCheckout(form) {
   saveCart();
   clearPromo();
 
+  const number = order.number;
   if (CONFIG.orderEndpoint) {
     const btn = form.querySelector('button[type=submit]');
     if (btn) { btn.disabled = true; btn.textContent = "بنبعت الطلب…"; }
-    postOrder(order).then(res => {
-      const idx = state.orders.findIndex(o => o.number === order.number);
-      if (idx >= 0) { state.orders[idx].sent = !!res.ok; state.orders[idx].sendFailed = !res.ok; safeSet(LS.orders, state.orders); }
-      go("#/order/" + encodeURIComponent(order.number));
+    // بنروح لصفحة الطلب فورًا: لو العميلة قفلت التاب والطلب لسه بيتبعت،
+    // بترجع تلاقيه محفوظ بحالته ومعاه زرار الواتساب — مش بيختفي.
+    go("#/order/" + encodeURIComponent(number));
+    submitOrder(order).then(res => {
+      if (!onOrderRoute(number)) return;
+      render();
+      if (res.ok) { toast("الطلب وصل المتجر"); return; }
+      toast("لسه مش متأكدين إن الطلب وصل — ابعته على واتساب", true);
+      openWhatsapp(order.message);
     });
     return;
   }
-  const link = waLink(order.message);
-  try { window.open(link, "_blank", "noopener"); } catch (e) {}
-  go("#/order/" + encodeURIComponent(order.number));
+  openWhatsapp(order.message);
+  go("#/order/" + encodeURIComponent(number));
+}
+
+function onOrderRoute(number) {
+  const r = route();
+  return r.page === "order" && decodeURIComponent(r.seg[1] || "") === number;
+}
+function openWhatsapp(text) {
+  try { window.open(waLink(text), "_blank", "noopener"); } catch (e) {}
+}
+function resendOrder(number) {
+  const order = findOrder(number);
+  if (!order) return;
+  if (state.sendingNumber) { toast("بنبعت… استنى ثانية"); return; }
+  render();
+  submitOrder(order).then(res => {
+    render();
+    if (res.ok) toast("وصل المتجر ✓");
+    else { toast("لسه مش مقدرين نتأكد — ابعته على واتساب", true); openWhatsapp(order.message); }
+  });
 }
 
 function bindEvents() {
@@ -365,6 +476,10 @@ function bindEvents() {
     if (act === "retry-sheet") {
       toast("بنحاول تاني…");
       fetchSheet();
+      return;
+    }
+    if (act === "resend-order") {
+      resendOrder(el.getAttribute("data-number"));
       return;
     }
     if (act === "drawer-open") { $("#drawer").classList.add("open"); return; }

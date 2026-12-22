@@ -24,7 +24,7 @@ const ICON = {
 
 /* ---------------- الشريط والهيدر والفوتر ---------------- */
 function applySettingsToChrome() {
-  document.title = storeName() + (storeDesc() ? " — " + storeDesc() : "");
+  applyPageMeta(route());
   const ribbon = $("#app-ribbon");
   if (ribbon) {
     ribbon.className = CONFIG.demoRibbon ? "ribbon" : "";
